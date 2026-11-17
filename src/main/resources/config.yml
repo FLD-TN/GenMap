@@ -50,6 +50,8 @@ paint:
   scale: 5
   # Độ tương phản: 1 = trộn đều khắp mặt; lớn hơn = có mảng 1 màu rõ hơn xen với mảng đan
   contrast: 1.6
+  # Concrete mọc theo cụm 2 x 2. Tỉ lệ cụm đủ 4 block; còn lại khuyết 1 block hoặc chỉ còn 2 block chéo
+  cluster-full: 0.5
 
 # Xoay / lật mảnh ngẫu nhiên (cửa, cầu thang xoay theo)
 transform:
