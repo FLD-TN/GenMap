@@ -135,7 +135,8 @@ public final class GenMapPlugin extends JavaPlugin implements Listener, MapRegen
         // lines of the first jar that changed: an untouched old line takes the new default
         if (messages.getStringList("learn-done").stream().anyMatch(l -> l.contains("khoét cửa"))) messages.set("learn-done", null);
         if (messages.getString("preview-done", "").contains("Spawn không có")) messages.set("preview-done", null);
-        if ("&8[&#7CFC9AGenMap&8] ".equals(messages.getString("prefix"))) messages.set("prefix", null);
+        String px = messages.getString("prefix");
+        if ("&8[&#7CFC9AGenMap&8] ".equals(px) || "&8(&#E09A00G&#E6AA1Ce&#ECB938n&#F3C954P&#F9D870v&#FFE88CP&8) ".equals(px)) messages.set("prefix", null);
     }
 
     private YamlConfiguration bundled(String name) {
