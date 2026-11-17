@@ -79,6 +79,9 @@ public final class GenMapPlugin extends JavaPlugin implements Listener, MapRegen
             if (!new File(getDataFolder(), f).exists()) saveResource(f, false);
         }
         reloadFiles();
+        // the folder the owner copies the template world into
+        File template = new File(getDataFolder(), settings.template());
+        if (!template.exists() && !template.mkdirs()) getLogger().warning("Cannot create " + template);
         history = new History(new File(getDataFolder(), "data/history.yml"));
         File lib = libraryFile();
         if (lib.isFile()) {
