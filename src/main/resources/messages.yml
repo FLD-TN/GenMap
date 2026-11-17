@@ -16,6 +16,7 @@ no-permission: '&#FF6B6B✘ Bạn không có quyền'
 usage:
   - '&#FFD166/genmap learn &7- học mảnh từ bản mẫu'
   - '&#FFD166/genmap preview [seed] [bộ màu] &7- sinh thử vào world xem trước'
+  - '&#FFD166/genmap preview close &7- đóng world xem trước (đưa người về spawn, xoá world)'
   - '&#FFD166/genmap generate [seed] [bộ màu] confirm &7- sinh lại map thật ngay'
   - '&#FFD166/genmap info &7- seed / bộ màu tuần này, thư viện'
   - '&#FFD166/genmap palettes &7- danh sách bộ màu'
@@ -40,6 +41,9 @@ confirm: '&#FFD166Sinh lại map thật (xoá mọi thứ ngoài khung)? Gõ l�
 # %seed% %palette%
 preview-start: '&#BFC7D5Đang sinh map xem trước (seed &f%seed%&#BFC7D5, bộ màu &f%palette%&#BFC7D5)...'
 preview-done: '&#7CFC9A✔ Map xem trước xong (&f%changed% &#7CFC9Ablock, &f%seconds% &#7CFC9Agiây)'
+preview-closed: '&#7CFC9A✔ Đã đóng và xoá world xem trước'
+preview-none: '&#BFC7D5Không có world xem trước nào đang mở'
+preview-close-failed: '&#FF6B6B✘ Không đóng / xoá được world xem trước (xem console)'
 generate-start: '&#BFC7D5Đang sinh lại map (seed &f%seed%&#BFC7D5, bộ màu &f%palette%&#BFC7D5)...'
 generate-done: '&#7CFC9A✔ Sinh lại map xong (&f%changed% &#7CFC9Ablock, &f%seconds% &#7CFC9Agiây)'
 info:

@@ -387,6 +387,46 @@ public final class GenMapPlugin extends JavaPlugin implements Listener, MapRegen
         });
     }
 
+    /**
+     * /genmap preview close: everybody in the preview world goes back to the base world spawn, the world is unloaded
+     * (not saved) and its folder deleted. Never the base world.
+     */
+    void closePreview(CommandSender by) {
+        String name = settings.previewWorld();
+        if (name == null || name.isBlank() || name.equalsIgnoreCase(core().settings().baseWorld())) {
+            send(by, "preview-none");
+            return;
+        }
+        World w = Bukkit.getWorld(name);
+        File folder = new File(Bukkit.getWorldContainer(), name);
+        if (w == null && !folder.isDirectory()) {
+            send(by, "preview-none");
+            return;
+        }
+        if (w != null) {
+            World base = Bukkit.getWorld(core().settings().baseWorld());
+            Location to = base != null ? spawn(base) : Bukkit.getWorlds().get(0).getSpawnLocation();
+            for (Player p : List.copyOf(w.getPlayers())) p.teleport(to);
+            if (!Bukkit.unloadWorld(w, false)) {
+                send(by, "preview-close-failed");
+                return;
+            }
+        }
+        try {
+            if (folder.isDirectory()) {
+                try (var paths = java.nio.file.Files.walk(folder.toPath())) {
+                    for (java.nio.file.Path p : paths.sorted(java.util.Comparator.reverseOrder()).toList()) {
+                        java.nio.file.Files.deleteIfExists(p);
+                    }
+                }
+            }
+            send(by, "preview-closed");
+        } catch (IOException ex) {
+            getLogger().warning("Cannot delete " + folder + ": " + ex.getMessage());
+            send(by, "preview-close-failed");
+        }
+    }
+
     World previewWorld() {
         World w = Bukkit.getWorld(settings.previewWorld());
         if (w == null) {

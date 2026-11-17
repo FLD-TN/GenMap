@@ -37,7 +37,17 @@ final class Commands implements TabExecutor {
                 }
                 plugin.learn(s);
             }
-            case "preview", "generate" -> run(s, sub.equals("generate"), a);
+            case "preview", "generate" -> {
+                if (sub.equals("preview") && a.length > 1 && (a[1].equalsIgnoreCase("close") || a[1].equalsIgnoreCase("off"))) {
+                    if (plugin.busy()) {
+                        plugin.send(s, "busy");
+                        return true;
+                    }
+                    plugin.closePreview(s);
+                    return true;
+                }
+                run(s, sub.equals("generate"), a);
+            }
             case "info" -> info(s);
             case "palettes" -> plugin.send(s, "palettes", "list", String.join(", ", plugin.palettes().ids()));
             case "reload" -> {
@@ -121,6 +131,7 @@ final class Commands implements TabExecutor {
             }
         } else if (a.length >= 2 && (a[0].equalsIgnoreCase("preview") || a[0].equalsIgnoreCase("generate"))) {
             for (String id : plugin.palettes().ids()) if (id.startsWith(a[a.length - 1].toLowerCase(Locale.ROOT))) out.add(id);
+            if (a.length == 2 && a[0].equalsIgnoreCase("preview") && "close".startsWith(a[1].toLowerCase(Locale.ROOT))) out.add("close");
             if (a[0].equalsIgnoreCase("generate") && "confirm".startsWith(a[a.length - 1].toLowerCase(Locale.ROOT))) out.add("confirm");
         }
         return out;
