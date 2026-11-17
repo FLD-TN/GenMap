@@ -13,8 +13,9 @@
 # Folder bản mẫu trong plugins/GenMap/
 template: template
 
-# y của mặt đất (map Main: 83). Tầng cube chứa y này = tầng đất: giữ nguyên, chỉ đổi màu, cube hầm dời chỗ.
-ground-y: 83
+# y của mặt đất (map Main sau khi dời cho khớp chunk: 79). Tầng cube chứa y này = tầng đất: giữ nguyên, chỉ đổi
+# màu, cube hầm dời chỗ.
+ground-y: 79
 
 learn:
   # Ô có ít nhất bấy nhiêu block (không tính đèn light) mới tính là 1 mảnh cube

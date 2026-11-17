@@ -32,7 +32,10 @@ public record MapSettings(String template, int groundY, int minBlocks, List<Stri
                 }
             }
         }
-        return new MapSettings(c.getString("template", "template"), c.getInt("ground-y", 83),
+        int groundY = c.getInt("ground-y", 79);
+        // 83 = map Main before it was moved onto chunks (17/11)
+        if (groundY == 83) groundY = 79;
+        return new MapSettings(c.getString("template", "template"), groundY,
                 Math.max(1, c.getInt("learn.min-blocks", 30)), c.getStringList("untouched-areas"),
                 clamp(c.getDouble("random-shells.share", 0.3)), faces, clamp(c.getDouble("random-shells.floor-chance", 0.85)),
                 oldDefault(c.getDouble("random-shells.door-chance", 0), 0.4),

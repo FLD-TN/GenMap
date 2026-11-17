@@ -21,7 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The real map Main (GenPvP-Minerua/Main, kept out of the repo): learn it with the numbers of GenCore's config and
+ * The real map Main (GenPvP-Minerua/Main, kept out of the repo, the copy from before the move onto chunks: grid
+ * 9 4 1, ground y 83; the server copy is now grid 0 0 0, ground y 79): learn it with the numbers of GenCore's config and
  * plan a few weeks. Skipped when the folder is not there.
  */
 class MainMapTest {
