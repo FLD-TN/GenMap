@@ -40,21 +40,16 @@ random-shells:
 
 # Tô màu cube của tuần (mảnh bản mẫu + mảnh ngẫu nhiên), như map gốc:
 # 12 cạnh cube = viền (block c của bộ màu, cyan terracotta); phần trong mỗi mặt (14 x 14) = terracotta + concrete
-# của bộ màu xen kẽ theo 1 mẫu chọn ngẫu nhiên cho từng mặt. Chỉ tô block màu của bộ, kính / cầu thang / đèn giữ.
+# của bộ màu xen kẽ tự nhiên: chỗ thưa, chỗ dày, chỗ đan bàn cờ, mỗi mặt mỗi khác, không theo mẫu cố định.
+# Chỉ tô block màu của bộ, kính / cầu thang / đèn giữ nguyên.
 paint:
   enabled: true
   # Tỉ lệ mặt chỉ 1 màu (không xen kẽ). 0.03 = 3 mặt / 100
   plain-chance: 0.03
-  # Trọng số các mẫu: checker = bàn cờ, dissolve = bàn cờ nhạt dần sang 1 phía, patch = mảng bàn cờ tròn,
-  # noise = lốm đốm, checker-2x2 = bàn cờ ô 2 x 2, rings = vòng vuông lồng nhau, stripes = sọc chéo. 0 = bỏ mẫu đó
-  patterns:
-    checker: 25
-    dissolve: 25
-    patch: 20
-    noise: 10
-    checker-2x2: 10
-    rings: 5
-    stripes: 5
+  # Độ rộng các mảng (block): lớn = mảng to, ít đổi; nhỏ = đổi liên tục
+  scale: 5
+  # Độ tương phản: 1 = trộn đều khắp mặt; lớn hơn = có mảng 1 màu rõ hơn xen với mảng đan
+  contrast: 1.6
 
 # Xoay / lật mảnh ngẫu nhiên (cửa, cầu thang xoay theo)
 transform:

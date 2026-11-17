@@ -1,55 +1,32 @@
 package com.dex.genmap.gen;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
-
 /**
  * Colours of the cube shells, like the template: the 12 edges of a cube in the frame block (palette C, cyan
- * terracotta), the 14 x 14 inside of every face a mix of the palette's terracotta (A) and concrete (B) in a pattern
- * picked per face (checker, dissolving checker, patches, noise...). Only blocks of the 3 palette roles are painted;
- * glass, stairs, lights and the like stay. Everything is a hash of the plan seed and the position, so the same seed
- * paints the same map.
+ * terracotta), the 14 x 14 inside of every face a natural mix of the palette's terracotta (A) and concrete (B).
+ * <p>
+ * The mix: a smooth random density over the face (value noise), turned into blocks by a 2 x 2 dither, so the face
+ * flows from plain terracotta through loose dots and checker to concrete, in blotches of its own on every face.
+ * Only blocks of the 3 palette roles are painted; glass, stairs, lights and the like stay. Everything is a hash of
+ * the plan seed and the position, so the same seed paints the same map.
  */
 public final class FacePaint {
 
-    public static final String CHECKER = "checker";
-    public static final String CHECKER_2 = "checker-2x2";
-    public static final String DISSOLVE = "dissolve";
-    public static final String PATCH = "patch";
-    public static final String NOISE = "noise";
-    public static final String RINGS = "rings";
-    public static final String STRIPES = "stripes";
-
-    /** Default weights of the patterns. */
-    public static Map<String, Integer> defaultWeights() {
-        Map<String, Integer> w = new LinkedHashMap<>();
-        w.put(CHECKER, 25);
-        w.put(DISSOLVE, 25);
-        w.put(PATCH, 20);
-        w.put(NOISE, 10);
-        w.put(CHECKER_2, 10);
-        w.put(RINGS, 5);
-        w.put(STRIPES, 5);
-        return w;
-    }
+    /** 2 x 2 dither: density 0.5 gives an exact checker. */
+    private static final double[][] DITHER = {{0.125, 0.625}, {0.875, 0.375}};
 
     private final double plainChance;
-    private final String[] kinds;
-    private final int[] weights;
-    private final int total;
+    private final double scale;
+    private final double contrast;
 
-    public FacePaint(double plainChance, Map<String, Integer> weights) {
+    /**
+     * @param plainChance faces in one colour only (0..1)
+     * @param scale       size of the blotches in blocks (bigger = wider areas of one look)
+     * @param contrast    1 = soft mix, more = sharper areas of plain colour next to checker
+     */
+    public FacePaint(double plainChance, double scale, double contrast) {
         this.plainChance = Math.max(0, Math.min(1, plainChance));
-        Map<String, Integer> w = new LinkedHashMap<>();
-        for (Map.Entry<String, Integer> e : weights.entrySet()) {
-            if (e.getValue() != null && e.getValue() > 0 && defaultWeights().containsKey(e.getKey())) w.put(e.getKey(), e.getValue());
-        }
-        if (w.isEmpty()) w.put(CHECKER, 1);
-        kinds = w.keySet().toArray(new String[0]);
-        this.weights = w.values().stream().mapToInt(Integer::intValue).toArray();
-        int t = 0;
-        for (int v : this.weights) t += v;
-        total = t;
+        this.scale = Math.max(1, scale);
+        this.contrast = Math.max(0.1, contrast);
     }
 
     /**
@@ -82,62 +59,37 @@ public final class FacePaint {
         return concrete(mix(cellSeed, face + 1), u, v) ? pal.b() : pal.a();
     }
 
-    /** Pattern of one face at u, v (1..14 inside the frame): true = concrete (B). */
+    /** One face at u, v (1..14 inside the frame): true = concrete (B). */
     boolean concrete(long faceSeed, int u, int v) {
         boolean swap = (faceSeed & 1) == 0;
-        double roll = unit(faceSeed, 7, 7);
-        if (roll < plainChance) return swap;
-        String kind = kinds[pick(faceSeed)];
-        boolean on = switch (kind) {
-            case CHECKER -> ((u + v) & 1) == 0;
-            case CHECKER_2 -> (((u >> 1) + (v >> 1)) & 1) == 0;
-            case NOISE -> unit(faceSeed, u, v) < 0.5;
-            case RINGS -> ((int) Math.max(Math.abs(u - 7.5), Math.abs(v - 7.5)) & 1) == 0;
-            case STRIPES -> Math.floorMod(u + v * ((faceSeed & 2) == 0 ? 1 : -1), 4) < 2;
-            case DISSOLVE -> dissolve(faceSeed, u, v);
-            default -> patch(faceSeed, u, v);
-        };
-        return on != swap;
+        if (unit(faceSeed, -1, -1) < plainChance) return swap;
+        // two octaves of value noise: wide blotches + a little finer detail
+        double n = 0.7 * noise(faceSeed, u / scale, v / scale) + 0.3 * noise(mix(faceSeed, 3), u * 2 / scale, v * 2 / scale);
+        double d = Math.max(0, Math.min(1, 0.5 + (n - 0.5) * contrast));
+        // half dither, half random: checker where the density is even, loose natural dots elsewhere
+        double t = 0.5 * DITHER[u & 1][v & 1] + 0.5 * unit(faceSeed, u + 50, v + 50);
+        return (t < d) != swap;
     }
 
-    /** Checker that fades out from one side or corner of the face to a few loose dots. */
-    private static boolean dissolve(long s, int u, int v) {
-        int dir = (int) ((s >>> 8) & 7);
-        double t = switch (dir) {
-            case 0 -> u / 15.0;
-            case 1 -> 1 - u / 15.0;
-            case 2 -> v / 15.0;
-            case 3 -> 1 - v / 15.0;
-            case 4 -> (u + v) / 30.0;
-            case 5 -> 1 - (u + v) / 30.0;
-            case 6 -> (u + 15 - v) / 30.0;
-            default -> (15 - u + v) / 30.0;
-        };
-        double keep = 0.08 + 1.1 * t;
-        return ((u + v) & 1) == 0 && unit(s, u, v) < keep;
+    /** Smooth value noise in [0, 1]: random values on a unit lattice, smoothstep between them. */
+    private static double noise(long s, double x, double y) {
+        int x0 = (int) Math.floor(x);
+        int y0 = (int) Math.floor(y);
+        double fx = smooth(x - x0);
+        double fy = smooth(y - y0);
+        double a = unit(s, x0, y0);
+        double b = unit(s, x0 + 1, y0);
+        double c = unit(s, x0, y0 + 1);
+        double e = unit(s, x0 + 1, y0 + 1);
+        return lerp(lerp(a, b, fx), lerp(c, e, fx), fy);
     }
 
-    /** One or two round patches of checker on a plain face, with a ragged rim. */
-    private static boolean patch(long s, int u, int v) {
-        boolean in = false;
-        int blobs = 1 + (int) ((s >>> 12) & 1);
-        for (int i = 0; i < blobs; i++) {
-            double cu = 1 + unit(s, 40 + i, 1) * 13;
-            double cv = 1 + unit(s, 41 + i, 2) * 13;
-            double r = 4 + unit(s, 42 + i, 3) * 4;
-            double d = Math.hypot(u - cu, v - cv) / r + (unit(s, u, v + 20) - 0.5) * 0.45;
-            if (d < 1) in = true;
-        }
-        return in ? ((u + v) & 1) == 0 : unit(s, u + 30, v) < 0.06;
+    private static double smooth(double t) {
+        return t * t * (3 - 2 * t);
     }
 
-    private int pick(long s) {
-        int roll = (int) Math.floorMod(s >>> 20, (long) total);
-        for (int i = 0; i < weights.length; i++) {
-            roll -= weights[i];
-            if (roll < 0) return i;
-        }
-        return weights.length - 1;
+    private static double lerp(double a, double b, double t) {
+        return a + (b - a) * t;
     }
 
     /** Seed of one cell of the plan. */
@@ -154,6 +106,6 @@ public final class FacePaint {
 
     /** Hash of seed and u, v in [0, 1). */
     static double unit(long s, int u, int v) {
-        return (mix(s, ((long) u << 20) ^ v) >>> 11) * 0x1.0p-53;
+        return (mix(s, ((long) u << 20) ^ (v & 0xFFFFFL)) >>> 11) * 0x1.0p-53;
     }
 }

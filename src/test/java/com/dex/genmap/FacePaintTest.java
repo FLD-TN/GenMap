@@ -15,7 +15,7 @@ class FacePaintTest {
 
     @Test
     void frameOnEdgesPatternInside() {
-        FacePaint p = new FacePaint(0.03, FacePaint.defaultWeights());
+        FacePaint p = new FacePaint(0.03, 5, 1.6);
         long seed = FacePaint.cellSeed(42, 7);
         assertEquals("minecraft:cyan_terracotta", p.state(seed, 0, 0, 5, YELLOW));
         assertEquals("minecraft:cyan_terracotta", p.state(seed, 15, 9, 15, YELLOW));
@@ -27,7 +27,7 @@ class FacePaintTest {
 
     @Test
     void almostEveryFaceIsMixed() {
-        FacePaint p = new FacePaint(0.03, FacePaint.defaultWeights());
+        FacePaint p = new FacePaint(0.03, 5, 1.6);
         int faces = 0;
         int mixed = 0;
         for (long cell = 0; cell < 2000; cell++) {
