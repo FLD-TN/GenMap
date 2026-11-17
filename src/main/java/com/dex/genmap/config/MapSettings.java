@@ -1,5 +1,6 @@
 package com.dex.genmap.config;
 
+import com.dex.genmap.gen.FacePaint;
 import com.dex.genmap.gen.Planner;
 import com.dex.genmap.gen.Procedural;
 import org.bukkit.configuration.ConfigurationSection;
@@ -15,7 +16,8 @@ public record MapSettings(String template, int groundY, int minBlocks, List<Stri
                           double accentChance, int lightsMin, int lightsMax, boolean rotate, boolean mirror,
                           Map<Integer, Double> densityByY, boolean pits, int pitGap, int pitTries,
                           int budgetMs, int chunksInFlight, boolean clearEntities,
-                          boolean bossbar, String bossbarColor, int noRepeatWeeks, String previewWorld) {
+                          boolean bossbar, String bossbarColor, int noRepeatWeeks, String previewWorld,
+                          FacePaint paint) {
 
     public static MapSettings from(FileConfiguration c) {
         int[] faces = new int[6];
@@ -47,7 +49,20 @@ public record MapSettings(String template, int groundY, int minBlocks, List<Stri
                 Math.max(1, c.getInt("apply.budget-ms", 25)), Math.max(1, c.getInt("apply.chunks-in-flight", 8)),
                 c.getBoolean("apply.clear-entities", true), c.getBoolean("bossbar.enabled", true),
                 c.getString("bossbar.color", "GREEN"), Math.max(0, c.getInt("palette.no-repeat-weeks", 2)),
-                c.getString("preview-world", "genmap_preview"));
+                c.getString("preview-world", "genmap_preview"), paint(c));
+    }
+
+    /** {@code paint}: frame + face patterns of the week's cubes; {@code null} = template look, palette remap only. */
+    private static FacePaint paint(FileConfiguration c) {
+        if (!c.getBoolean("paint.enabled", true)) return null;
+        Map<String, Integer> w = FacePaint.defaultWeights();
+        ConfigurationSection p = c.getConfigurationSection("paint.patterns");
+        if (p != null) {
+            Map<String, Integer> own = new java.util.LinkedHashMap<>();
+            for (String k : p.getKeys(false)) own.put(k, Math.max(0, p.getInt(k)));
+            if (own.values().stream().anyMatch(v -> v > 0)) w = own;
+        }
+        return new FacePaint(c.getDouble("paint.plain-chance", 0.03), w);
     }
 
     /** The first jar wrote 0.4 / 0.3 (doors, windows) into config.yml: that old default now reads as 0. */

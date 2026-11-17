@@ -65,9 +65,19 @@ public final class Palettes {
             "xanh-la", List.of("green_terracotta", "green_concrete", "green_terracotta"),
             "xanh-ngoc", List.of("cyan_terracotta", "cyan_concrete", "cyan_terracotta"));
 
+    /** palette id -> a, b, c of the third jar (17/11: frame in the palette colour, now cyan terracotta everywhere). */
+    private static final Map<String, List<String>> THIRD = Map.of(
+            "rung-xanh", List.of("lime_terracotta", "lime_concrete", "cyan_terracotta"),
+            "vang", List.of("yellow_terracotta", "yellow_concrete", "yellow_terracotta"),
+            "do", List.of("red_terracotta", "red_concrete", "red_terracotta"),
+            "hong", List.of("pink_terracotta", "pink_concrete", "pink_terracotta"),
+            "cam", List.of("orange_terracotta", "orange_concrete", "orange_terracotta"),
+            "tim-hong", List.of("magenta_terracotta", "magenta_concrete", "magenta_terracotta"),
+            "tim", List.of("purple_terracotta", "purple_concrete", "purple_terracotta"));
+
     /** The server file still holds exactly the palettes of an older jar (never edited): the jar's sets are used. */
     public static boolean isOldDefault(YamlConfiguration y) {
-        return same(y, FIRST) || same(y, SECOND);
+        return same(y, FIRST) || same(y, SECOND) || same(y, THIRD);
     }
 
     private static boolean same(YamlConfiguration y, Map<String, List<String>> old) {

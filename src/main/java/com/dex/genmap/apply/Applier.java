@@ -1,5 +1,6 @@
 package com.dex.genmap.apply;
 
+import com.dex.genmap.gen.FacePaint;
 import com.dex.genmap.gen.Palette;
 import com.dex.genmap.gen.Plan;
 import com.dex.genmap.model.Grid;
@@ -53,6 +54,7 @@ public final class Applier {
     private final World world;
     private final Plan plan;
     private final Palette palette;
+    private final FacePaint paint;
     private final String roleA;
     private final String roleB;
     private final String roleC;
@@ -78,12 +80,14 @@ public final class Applier {
     private BukkitTask task;
     private volatile boolean failed;
 
-    public Applier(Plugin plugin, World world, Plan plan, Palette palette, String roleA, String roleB, String roleC,
-                   int budgetMs, int inFlight, boolean clearEntities, Consumer<Double> progress, Consumer<Result> done) {
+    public Applier(Plugin plugin, World world, Plan plan, Palette palette, FacePaint paint, String roleA, String roleB,
+                   String roleC, int budgetMs, int inFlight, boolean clearEntities, Consumer<Double> progress,
+                   Consumer<Result> done) {
         this.plugin = plugin;
         this.world = world;
         this.plan = plan;
         this.palette = palette;
+        this.paint = paint;
         this.roleA = roleA;
         this.roleB = roleB;
         this.roleC = roleC;
@@ -210,7 +214,7 @@ public final class Applier {
                     }
                     if (p == null) continue;
                     String src = plan.sourceState(p, x, y, z);
-                    String state = p.exact() ? src : palette.remap(src, roleA, roleB, roleC);
+                    String state = p.exact() ? src : painted(p, src, x, y, z);
                     BlockData want = data(state, p.transform());
                     if (snap.getBlockData(lx, y, lz).equals(want)) continue;
                     if (n == where.length) {
@@ -224,6 +228,20 @@ public final class Applier {
             }
         }
         return new Changes(cx, cz, where, data, n);
+    }
+
+    /** The week's colour of a source block: frame and face pattern on a painted cube, else the palette remap. */
+    private String painted(Plan.Placement p, String src, int x, int y, int z) {
+        if (paint != null && p.paint() && (src.equals(roleA) || src.equals(roleB) || src.equals(roleC))) {
+            Grid g = plan.library().grid();
+            int cx = g.cellX(x);
+            int cy = g.cellY(y);
+            int cz = g.cellZ(z);
+            long seed = FacePaint.cellSeed(plan.seed(), Grid.key(cx, cy, cz));
+            String s = paint.state(seed, x - g.minX(cx), y - g.minY(cy), z - g.minZ(cz), palette);
+            if (s != null) return s;
+        }
+        return palette.remap(src, roleA, roleB, roleC);
     }
 
     private BlockData data(String state, Transform t) {

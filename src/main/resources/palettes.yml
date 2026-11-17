@@ -1,8 +1,8 @@
 # GenMap - palettes.yml: bộ màu của map.
-# roles: 3 block của bản mẫu được thay mỗi tuần: a = tường chính, b = viền, c = điểm xuyết.
+# roles: 3 block của bản mẫu được thay mỗi tuần: a = terracotta mặt cube, b = concrete mặt cube, c = viền (cạnh cube).
 # Mọi block khác (đường len / bê tông xanh, đồ trang trí, spawn) giữ nguyên.
-# Mỗi bộ dùng một màu cơ bản: terracotta (tường) + concrete cùng màu (viền), như Pika (vàng, đỏ...).
-# c = điểm xuyết: để cùng block với a nếu không muốn màu thứ hai. Thêm / xoá bộ tuỳ ý (ít nhất 1 bộ).
+# Mỗi bộ dùng một màu cơ bản: terracotta + concrete cùng màu xen kẽ trên mặt cube (config.yml paint), như Pika
+# (vàng, đỏ...). c = viền cạnh cube: cyan terracotta như map gốc. Thêm / xoá bộ tuỳ ý (ít nhất 1 bộ).
 roles:
   a: minecraft:lime_terracotta
   b: minecraft:lime_concrete
@@ -18,29 +18,29 @@ palettes:
     name: 'Vàng'
     a: minecraft:yellow_terracotta
     b: minecraft:yellow_concrete
-    c: minecraft:yellow_terracotta
+    c: minecraft:cyan_terracotta
   do:
     name: 'Đỏ'
     a: minecraft:red_terracotta
     b: minecraft:red_concrete
-    c: minecraft:red_terracotta
+    c: minecraft:cyan_terracotta
   hong:
     name: 'Hồng'
     a: minecraft:pink_terracotta
     b: minecraft:pink_concrete
-    c: minecraft:pink_terracotta
+    c: minecraft:cyan_terracotta
   cam:
     name: 'Cam'
     a: minecraft:orange_terracotta
     b: minecraft:orange_concrete
-    c: minecraft:orange_terracotta
+    c: minecraft:cyan_terracotta
   tim-hong:
     name: 'Tím hồng'
     a: minecraft:magenta_terracotta
     b: minecraft:magenta_concrete
-    c: minecraft:magenta_terracotta
+    c: minecraft:cyan_terracotta
   tim:
     name: 'Tím'
     a: minecraft:purple_terracotta
     b: minecraft:purple_concrete
-    c: minecraft:purple_terracotta
+    c: minecraft:cyan_terracotta

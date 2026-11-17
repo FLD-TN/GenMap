@@ -314,7 +314,8 @@ public final class GenMapPlugin extends JavaPlugin implements Listener, MapRegen
                 runningBase = base;
                 if (base) moveToSpawn();
                 showBar(base ? null : admin);
-                running = new Applier(this, world, plan, palette, palettes.roleA(), palettes.roleB(), palettes.roleC(),
+                running = new Applier(this, world, plan, palette, settings.paint(), palettes.roleA(), palettes.roleB(),
+                        palettes.roleC(),
                         settings.budgetMs(), settings.chunksInFlight(), settings.clearEntities(), this::progress, res -> {
                     running = null;
                     runningBase = false;

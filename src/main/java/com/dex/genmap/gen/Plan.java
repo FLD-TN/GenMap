@@ -13,10 +13,21 @@ import java.util.Map;
  */
 public final class Plan {
 
-    /** {@code exact}: written with the template colours (spawn in a preview), not the week's palette. */
-    public record Placement(Piece piece, Transform transform, boolean exact) {
+    /**
+     * {@code exact}: written with the template colours (spawn in a preview), not the week's palette.
+     * {@code paint}: a cube of the week (template piece or random shell): frame and faces repainted ({@link FacePaint}).
+     */
+    public record Placement(Piece piece, Transform transform, boolean exact, boolean paint) {
         public Placement(Piece piece, Transform transform) {
-            this(piece, transform, false);
+            this(piece, transform, false, false);
+        }
+
+        public Placement(Piece piece, Transform transform, boolean exact) {
+            this(piece, transform, exact, false);
+        }
+
+        public static Placement cube(Piece piece, Transform transform) {
+            return new Placement(piece, transform, false, true);
         }
     }
 
