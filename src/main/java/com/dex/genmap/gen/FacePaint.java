@@ -18,18 +18,21 @@ public final class FacePaint {
     private final double scale;
     private final double contrast;
     private final double full;
+    private final double bias;
 
     /**
      * @param plainChance faces in one colour only (0..1)
      * @param scale       size of the blotches in blocks (bigger = wider areas of one look)
      * @param contrast    1 = soft mix, more = sharper areas of plain colour next to checker
      * @param full        2 x 2 clusters with all 4 blocks (the rest miss 1 block, or keep a diagonal pair)
+     * @param bias        mean density of the terracotta clusters (0.5 = as much as concrete, more = terracotta wins)
      */
-    public FacePaint(double plainChance, double scale, double contrast, double full) {
+    public FacePaint(double plainChance, double scale, double contrast, double full, double bias) {
         this.plainChance = Math.max(0, Math.min(1, plainChance));
         this.scale = Math.max(1, scale);
         this.contrast = Math.max(0.1, contrast);
         this.full = Math.max(0, Math.min(1, full));
+        this.bias = Math.max(0, Math.min(1, bias));
     }
 
     /**
@@ -63,13 +66,13 @@ public final class FacePaint {
     }
 
     /**
-     * One face at u, v (1..14 inside the frame): true = concrete (B). The face is 7 x 7 clusters of 2 x 2 blocks; a
-     * cluster is concrete or not by the density of its spot, and a concrete cluster may miss a block or keep only a
-     * diagonal pair, like the template.
+     * One face at u, v (1..14 inside the frame): true = concrete (B). The face is 7 x 7 clusters of 2 x 2 blocks of
+     * terracotta on a concrete ground; a cluster is there or not by the density of its spot ({@code bias} on
+     * average, so terracotta is most of the face), and a cluster may miss a block or keep only a diagonal pair, like
+     * the template. A plain face is terracotta.
      */
     boolean concrete(long faceSeed, int u, int v) {
-        boolean swap = (faceSeed & 1) == 0;
-        if (unit(faceSeed, -1, -1) < plainChance) return swap;
+        if (unit(faceSeed, -1, -1) < plainChance) return false;
         int cu = Math.max(0, Math.min(6, (u - 1) >> 1));
         int cv = Math.max(0, Math.min(6, (v - 1) >> 1));
         int iu = (u - 1) & 1;
@@ -78,14 +81,14 @@ public final class FacePaint {
         double py = cv * 2 + 1.5;
         // two octaves of value noise: wide blotches + a little finer detail
         double n = 0.7 * noise(faceSeed, px / scale, py / scale) + 0.3 * noise(mix(faceSeed, 3), px * 2 / scale, py * 2 / scale);
-        double d = Math.max(0, Math.min(1, 0.5 + (n - 0.5) * contrast));
+        double d = Math.max(0, Math.min(1, bias + (n - 0.5) * contrast));
         // half dither, half random: clusters in checker where the density is even, loose elsewhere
         double t = 0.5 * DITHER[cu & 1][cv & 1] + 0.5 * unit(faceSeed, cu + 50, cv + 50);
         boolean on = t < d && clusterBlock(unit(faceSeed, cu + 90, cv + 90), unit(faceSeed, cu + 130, cv + 130), iu, iv);
-        return on != swap;
+        return !on;
     }
 
-    /** Which of the 4 blocks a concrete cluster keeps: all, all but one corner, or one diagonal pair. */
+    /** Which of the 4 blocks a terracotta cluster keeps: all, all but one corner, or one diagonal pair. */
     private boolean clusterBlock(double shape, double pick, int iu, int iv) {
         if (shape < full) return true;
         int corner = iu + iv * 2;

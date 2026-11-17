@@ -50,8 +50,11 @@ paint:
   scale: 5
   # Độ tương phản: 1 = trộn đều khắp mặt; lớn hơn = có mảng 1 màu rõ hơn xen với mảng đan
   contrast: 1.6
-  # Concrete mọc theo cụm 2 x 2. Tỉ lệ cụm đủ 4 block; còn lại khuyết 1 block hoặc chỉ còn 2 block chéo
+  # Terracotta mọc theo cụm 2 x 2 trên nền concrete. Tỉ lệ cụm đủ 4 block; còn lại khuyết 1 block hoặc chỉ còn
+  # 2 block chéo
   cluster-full: 0.5
+  # Mật độ cụm terracotta: 0.5 = ngang concrete, lớn hơn = terracotta nhiều hơn (0.75 = khoảng 60% mặt là terracotta)
+  terracotta: 0.75
 
 # Xoay / lật mảnh ngẫu nhiên (cửa, cầu thang xoay theo)
 transform:
