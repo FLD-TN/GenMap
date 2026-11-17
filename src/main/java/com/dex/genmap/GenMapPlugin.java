@@ -381,7 +381,23 @@ public final class GenMapPlugin extends JavaPlugin implements Listener, MapRegen
 
     /** /genmap preview: an empty world of its own, with the same border. */
     void preview(CommandSender by, long seed, Palette pal) {
+        // a preview written on another grid / play area (map moved, GenCore config changed): start from an empty world,
+        // else its old blocks stay outside the new cells
+        String layout = previewLayout();
+        File marker = new File(new File(Bukkit.getWorldContainer(), settings.previewWorld()), "genmap-layout.txt");
+        if (marker.getParentFile().isDirectory() && !layout.equals(readQuietly(marker))) {
+            if (!dropPreview()) {
+                send(by, "preview-close-failed");
+                return;
+            }
+        }
         World w = previewWorld();
+        if (w == null) return;
+        try {
+            java.nio.file.Files.writeString(marker.toPath(), layout);
+        } catch (IOException ex) {
+            getLogger().warning("Cannot write " + marker + ": " + ex.getMessage());
+        }
         send(by, "preview-start", "seed", seed, "palette", pal.name());
         make(w, seed, pal, false, true, by, res -> {
             send(by, "preview-done", "changed", res.changed(), "seconds", res.millis() / 1000);
@@ -398,24 +414,25 @@ public final class GenMapPlugin extends JavaPlugin implements Listener, MapRegen
      */
     void closePreview(CommandSender by) {
         String name = settings.previewWorld();
-        if (name == null || name.isBlank() || name.equalsIgnoreCase(core().settings().baseWorld())) {
+        if (name == null || name.isBlank() || name.equalsIgnoreCase(core().settings().baseWorld())
+                || (Bukkit.getWorld(name) == null && !new File(Bukkit.getWorldContainer(), name).isDirectory())) {
             send(by, "preview-none");
             return;
         }
+        send(by, dropPreview() ? "preview-closed" : "preview-close-failed");
+    }
+
+    /** Players out to the base spawn, the preview world unloaded (not saved) and its folder deleted. */
+    private boolean dropPreview() {
+        String name = settings.previewWorld();
+        if (name == null || name.isBlank() || name.equalsIgnoreCase(core().settings().baseWorld())) return false;
         World w = Bukkit.getWorld(name);
         File folder = new File(Bukkit.getWorldContainer(), name);
-        if (w == null && !folder.isDirectory()) {
-            send(by, "preview-none");
-            return;
-        }
         if (w != null) {
             World base = Bukkit.getWorld(core().settings().baseWorld());
             Location to = base != null ? spawn(base) : Bukkit.getWorlds().get(0).getSpawnLocation();
             for (Player p : List.copyOf(w.getPlayers())) p.teleport(to);
-            if (!Bukkit.unloadWorld(w, false)) {
-                send(by, "preview-close-failed");
-                return;
-            }
+            if (!Bukkit.unloadWorld(w, false)) return false;
         }
         try {
             if (folder.isDirectory()) {
@@ -425,10 +442,26 @@ public final class GenMapPlugin extends JavaPlugin implements Listener, MapRegen
                     }
                 }
             }
-            send(by, "preview-closed");
+            return true;
         } catch (IOException ex) {
             getLogger().warning("Cannot delete " + folder + ": " + ex.getMessage());
-            send(by, "preview-close-failed");
+            return false;
+        }
+    }
+
+    /** Grid, play area and ground of the library the preview is written with. */
+    private String previewLayout() {
+        Library lib = library;
+        if (lib == null) return "";
+        return lib.grid().ox() + " " + lib.grid().oy() + " " + lib.grid().oz() + " " + lib.cx0() + " " + lib.cz0() + " "
+                + lib.cx1() + " " + lib.cz1() + " " + lib.ground() + " " + lib.top();
+    }
+
+    private static String readQuietly(File f) {
+        try {
+            return f.isFile() ? java.nio.file.Files.readString(f.toPath()).trim() : "";
+        } catch (IOException ex) {
+            return "";
         }
     }
 

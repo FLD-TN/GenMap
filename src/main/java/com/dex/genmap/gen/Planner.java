@@ -47,8 +47,14 @@ public final class Planner {
         Random r = new Random(seed);
         Map<Long, Plan.Placement> cells = new HashMap<>();
         if (withSpawn) {
-            for (Map.Entry<Long, Piece> e : lib.spawnCells().entrySet()) {
-                cells.put(e.getKey(), new Plan.Placement(e.getValue(), Transform.NONE, true));
+            // every cell of the untouched columns: the template copy, or air where the template is empty
+            // (else blocks of an earlier preview stay above the spawn ring)
+            for (long col : lib.untouched()) {
+                for (int cy = lib.ground(); cy <= lib.top(); cy++) {
+                    long k = Grid.key(Grid.keyX(col), cy, Grid.keyZ(col));
+                    Piece p = lib.spawnCells().get(k);
+                    cells.put(k, p != null ? new Plan.Placement(p, Transform.NONE, true) : Plan.EMPTY);
+                }
             }
         }
 
