@@ -1,0 +1,52 @@
+# GenMap - messages.yml. Màu: &a, &#RRGGBB. Để trống = không gửi.
+prefix: '&8[&#7CFC9AGenMap&8] '
+
+# Reset tuần (cả server). %week% %palette%
+regen-start: '&#FFD166Map tuần &f%week% &#FFD166đang được làm mới, ở yên trong spawn tới khi xong'
+regen-done: '&#7CFC9A✔ Map tuần &f%week% &#7CFC9Ađã sẵn sàng - bộ màu &f%palette%'
+regen-failed: '&#FF6B6B✘ Làm mới map bị lỗi, map giữ như cũ (xem console)'
+# %percent%
+bossbar: '&#7CFC9AĐang làm mới map &f%percent%%'
+# Ra khỏi spawn khi đang làm mới. %seconds%
+locked: '&#FF6B6B✘ Map đang được làm mới. Thử lại sau &f%seconds% giây'
+locked-unknown: '&#FF6B6B✘ Map đang được làm mới, chờ một chút'
+
+# Admin
+no-permission: '&#FF6B6B✘ Bạn không có quyền'
+usage:
+  - '&#FFD166/genmap learn &7- học mảnh từ bản mẫu'
+  - '&#FFD166/genmap preview [seed] [bộ màu] &7- sinh thử vào world xem trước'
+  - '&#FFD166/genmap generate [seed] [bộ màu] confirm &7- sinh lại map thật ngay'
+  - '&#FFD166/genmap info &7- seed / bộ màu tuần này, thư viện'
+  - '&#FFD166/genmap palettes &7- danh sách bộ màu'
+  - '&#FFD166/genmap reload'
+busy: '&#FF6B6B✘ GenMap đang chạy, đợi xong đã'
+no-library: '&#FF6B6B✘ Chưa có thư viện mảnh: chép bản mẫu vào plugins/GenMap/%template%/ rồi /genmap learn'
+# %folder%
+no-template: '&#FF6B6B✘ Không thấy bản mẫu &f%folder% &#FF6B6B(cần folder region bên trong)'
+learn-start: '&#BFC7D5Đang đọc bản mẫu, đợi chút...'
+# %pieces% %fixed% %skipped% %pits% %groups% %cells% %seconds%
+learn-done:
+  - '&#7CFC9A✔ Đã học xong trong &f%seconds% &#7CFC9Agiây'
+  - '&7- Mảnh cube: &f%pieces% &7(khoét cửa &f%fixed%&7, bỏ vì block không phá được &f%skipped%&7)'
+  - '&7- Cube hầm: &f%pits% &7trong &f%groups% &7cụm'
+  - '&7- Ô ngẫu nhiên: &f%cells%'
+learn-failed: '&#FF6B6B✘ Đọc bản mẫu bị lỗi: &f%error%'
+grid-changed: '&#FF6B6B✘ Lưới cube / khu chơi của GenCore đã đổi từ lúc học: /genmap learn lại'
+unknown-palette: '&#FF6B6B✘ Không có bộ màu &f%palette%'
+bad-seed: '&#FF6B6B✘ Seed phải là số'
+cubes-claimed: '&#FF6B6B✘ Còn &f%count% &#FF6B6Bcube đang có chủ: chỉ sinh lại map thật lúc reset tuần (hoặc khi chưa ai chiếm)'
+confirm: '&#FFD166Sinh lại map thật (xoá mọi thứ ngoài khung)? Gõ lại kèm &fconfirm'
+# %seed% %palette%
+preview-start: '&#BFC7D5Đang sinh map xem trước (seed &f%seed%&#BFC7D5, bộ màu &f%palette%&#BFC7D5)...'
+preview-done: '&#7CFC9A✔ Map xem trước xong (&f%changed% &#7CFC9Ablock, &f%seconds% &#7CFC9Agiây). Spawn không có trong bản xem trước'
+generate-start: '&#BFC7D5Đang sinh lại map (seed &f%seed%&#BFC7D5, bộ màu &f%palette%&#BFC7D5)...'
+generate-done: '&#7CFC9A✔ Sinh lại map xong (&f%changed% &#7CFC9Ablock, &f%seconds% &#7CFC9Agiây)'
+info:
+  - '&#FFD166GenMap'
+  - '&7- Thư viện: &f%pieces% &7mảnh, &f%groups% &7cụm hầm (%library%)'
+  - '&7- Tuần &f%week%&7: seed &f%seed%&7, bộ màu &f%palette%'
+  - '&7- Đang chạy: &f%running%'
+# %list%
+palettes: '&#FFD166Bộ màu: &f%list%'
+reloaded: '&#7CFC9A✔ Đã nạp lại config, palettes, messages'

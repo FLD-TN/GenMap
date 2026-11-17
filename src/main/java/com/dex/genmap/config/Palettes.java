@@ -1,0 +1,83 @@
+package com.dex.genmap.config;
+
+import com.dex.genmap.gen.Palette;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.logging.Logger;
+
+/** {@code palettes.yml}: the 3 template roles and the colour sets. */
+public final class Palettes {
+
+    private final String roleA;
+    private final String roleB;
+    private final String roleC;
+    private final Map<String, Palette> sets;
+
+    private Palettes(String a, String b, String c, Map<String, Palette> sets) {
+        this.roleA = a;
+        this.roleB = b;
+        this.roleC = c;
+        this.sets = sets;
+    }
+
+    public static Palettes load(YamlConfiguration y, Logger log) {
+        String a = name(y.getString("roles.a", "minecraft:lime_terracotta"));
+        String b = name(y.getString("roles.b", "minecraft:lime_concrete"));
+        String c = name(y.getString("roles.c", "minecraft:cyan_terracotta"));
+        Map<String, Palette> sets = new LinkedHashMap<>();
+        ConfigurationSection s = y.getConfigurationSection("palettes");
+        if (s != null) {
+            for (String id : s.getKeys(false)) {
+                ConfigurationSection p = s.getConfigurationSection(id);
+                if (p == null) continue;
+                sets.put(id, new Palette(id, p.getString("name", id), name(p.getString("a", a)), name(p.getString("b", b)),
+                        name(p.getString("c", c))));
+            }
+        }
+        if (sets.isEmpty()) {
+            if (log != null) log.warning("palettes.yml has no palette: the template colours are used");
+            sets.put("template", new Palette("template", "Gốc", a, b, c));
+        }
+        return new Palettes(a, b, c, sets);
+    }
+
+    /** "lime_terracotta" -> "minecraft:lime_terracotta". */
+    static String name(String s) {
+        s = s == null ? "" : s.trim().toLowerCase(java.util.Locale.ROOT);
+        return s.contains(":") ? s : "minecraft:" + s;
+    }
+
+    public String roleA() {
+        return roleA;
+    }
+
+    public String roleB() {
+        return roleB;
+    }
+
+    public String roleC() {
+        return roleC;
+    }
+
+    public Palette get(String id) {
+        return id == null ? null : sets.get(id);
+    }
+
+    public List<String> ids() {
+        return new ArrayList<>(sets.keySet());
+    }
+
+    /** A random set that is not one of {@code recent} (unless every set is recent). */
+    public Palette pick(Random r, List<String> recent) {
+        List<Palette> pool = new ArrayList<>();
+        for (Palette p : sets.values()) if (!recent.contains(p.id())) pool.add(p);
+        if (pool.isEmpty()) pool.addAll(sets.values());
+        return pool.get(r.nextInt(pool.size()));
+    }
+}

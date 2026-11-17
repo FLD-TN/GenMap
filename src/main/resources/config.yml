@@ -1,0 +1,73 @@
+# GenMap - config.yml
+# Sinh lại map base mỗi tuần (như Pika): khung giữ nguyên (mặt đất, spawn, vòng quanh spawn, KOTH, lòng đường),
+# các ô cube còn lại lấp ngẫu nhiên bằng mảnh học từ bản mẫu + mảnh sinh ngẫu nhiên, đổi bộ màu (palettes.yml).
+# Khu chơi, lưới cube, spawn, vùng cấm xây: lấy từ GenCore config.yml (đổi bên đó thì /genmap learn lại).
+#
+# Lần đầu:
+#   1. Sửa map xong (nối đường, bù hàng thiếu, ô lẻ), tắt server, chép nguyên folder world vào
+#      plugins/GenMap/template/ (cần folder region bên trong).
+#   2. /genmap learn   (học mảnh từ bản mẫu, ghi data/library.bin)
+#   3. /genmap preview (xem thử vài seed trong world riêng)
+#   4. GenCore config.yml weekly-reset.enabled: true (mode: auto dùng GenMap)
+
+# Folder bản mẫu trong plugins/GenMap/
+template: template
+
+# y của mặt đất (map Main: 83). Tầng cube chứa y này = tầng đất: giữ nguyên, chỉ đổi màu, cube hầm dời chỗ.
+ground-y: 83
+
+learn:
+  # Ô có ít nhất bấy nhiêu block (không tính đèn light) mới tính là 1 mảnh cube
+  min-blocks: 30
+
+# Vùng cấm xây của GenCore (id trong no-build-areas) không bao giờ bị ghi, giống spawn (không đổi cả màu)
+untouched-areas: [spawn-ring]
+
+# Mảnh sinh ngẫu nhiên (không lấy từ bản mẫu)
+random-shells:
+  # Phần các cube là mảnh sinh ngẫu nhiên (0.3 = 30%), còn lại là mảnh của bản mẫu
+  share: 0.3
+  # Tỉ lệ số mặt của vỏ (không bao giờ 6 mặt: luôn có lối vào)
+  faces: { 5: 30, 4: 30, 3: 25, 2: 10, 1: 5 }
+  floor-chance: 0.85
+  door-chance: 0.4
+  window-chance: 0.3
+  # Tỉ lệ block điểm xuyết (vai trò C của bộ màu) trên tường
+  accent-chance: 0.08
+  lights: { min: 2, max: 4 }
+
+# Xoay / lật mảnh ngẫu nhiên (cửa, cầu thang xoay theo)
+transform:
+  rotate: true
+  mirror: true
+
+# Tỉ lệ có cube theo tầng (y đáy tầng: tỉ lệ 0..1). Để trống = học từ bản mẫu (dưới dày, trên thưa, có tháp).
+# Ví dụ: { 84: 0.5, 100: 0.35 }
+density: {}
+
+# Cube hầm (khoét vào tầng đất) dời chỗ mỗi tuần, giữ nguyên số lượng và hình cụm của bản mẫu
+pits:
+  enabled: true
+  # Khoảng cách tối thiểu giữa 2 cụm hầm (số cube)
+  gap-cubes: 1
+  tries: 400
+
+apply:
+  # Thời gian đặt block mỗi tick (ms). Nhiều = nhanh nhưng lag hơn
+  budget-ms: 25
+  # Số chunk tải / so sánh cùng lúc
+  chunks-in-flight: 8
+  # Xoá item rơi, xp, mũi tên, block rơi, thuyền / xe mỏ trong các ô được ghi
+  clear-entities: true
+
+bossbar:
+  enabled: true
+  # PINK BLUE RED GREEN YELLOW PURPLE WHITE
+  color: GREEN
+
+palette:
+  # Không chọn lại bộ màu của bấy nhiêu tuần gần nhất
+  no-repeat-weeks: 2
+
+# World xem trước của /genmap preview (world trống, tự tạo)
+preview-world: genmap_preview

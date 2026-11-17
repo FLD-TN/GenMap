@@ -1,0 +1,18 @@
+name: GenMap
+version: '${version}'
+main: com.dex.genmap.GenMapPlugin
+api-version: '1.21'
+author: Dex
+description: GenPvP weekly random base map - cube pieces learned from the template map + random shells, colour palettes
+depend: [GenCore]
+
+commands:
+  genmap:
+    description: GenMap admin
+    usage: /genmap <learn|preview|generate|info|palettes|reload>
+    aliases: [gmap]
+
+permissions:
+  genmap.admin:
+    description: /genmap
+    default: op

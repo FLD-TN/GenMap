@@ -1,0 +1,40 @@
+# GenMap - palettes.yml: bộ màu của map.
+# roles: 3 block của bản mẫu được thay mỗi tuần: a = tường chính, b = viền, c = điểm xuyết.
+# Mọi block khác (đường len / bê tông xanh, đồ trang trí, spawn) giữ nguyên.
+# Mỗi bộ: name (hiện trong tin nhắn), a, b, c. Thêm / xoá bộ tuỳ ý (ít nhất 1 bộ).
+roles:
+  a: minecraft:lime_terracotta
+  b: minecraft:lime_concrete
+  c: minecraft:cyan_terracotta
+
+palettes:
+  rung-xanh:
+    name: 'Rừng xanh'
+    a: minecraft:lime_terracotta
+    b: minecraft:lime_concrete
+    c: minecraft:cyan_terracotta
+  hoang-hon:
+    name: 'Hoàng hôn'
+    a: minecraft:orange_terracotta
+    b: minecraft:orange_concrete
+    c: minecraft:red_terracotta
+  hoa-anh-dao:
+    name: 'Hoa anh đào'
+    a: minecraft:pink_terracotta
+    b: minecraft:pink_concrete
+    c: minecraft:magenta_terracotta
+  tim-dem:
+    name: 'Tím đêm'
+    a: minecraft:purple_terracotta
+    b: minecraft:purple_concrete
+    c: minecraft:gray_terracotta
+  sa-mac:
+    name: 'Sa mạc'
+    a: minecraft:white_terracotta
+    b: minecraft:yellow_concrete
+    c: minecraft:brown_terracotta
+  bang-gia:
+    name: 'Băng giá'
+    a: minecraft:white_concrete
+    b: minecraft:light_blue_concrete
+    c: minecraft:light_gray_terracotta
