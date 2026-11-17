@@ -47,6 +47,29 @@ public final class Palettes {
         return new Palettes(a, b, c, sets);
     }
 
+    /** palette id -> a, b, c of the first jar (mixed colours, replaced 17/11 by one colour per set). */
+    private static final Map<String, List<String>> FIRST = Map.of(
+            "rung-xanh", List.of("lime_terracotta", "lime_concrete", "cyan_terracotta"),
+            "hoang-hon", List.of("orange_terracotta", "orange_concrete", "red_terracotta"),
+            "hoa-anh-dao", List.of("pink_terracotta", "pink_concrete", "magenta_terracotta"),
+            "tim-dem", List.of("purple_terracotta", "purple_concrete", "gray_terracotta"),
+            "sa-mac", List.of("white_terracotta", "yellow_concrete", "brown_terracotta"),
+            "bang-gia", List.of("white_concrete", "light_blue_concrete", "light_gray_terracotta"));
+
+    /** The server file still holds exactly the palettes of the first jar (never edited). */
+    public static boolean isFirstDefault(YamlConfiguration y) {
+        ConfigurationSection s = y.getConfigurationSection("palettes");
+        if (s == null || !s.getKeys(false).equals(FIRST.keySet())) return false;
+        for (Map.Entry<String, List<String>> e : FIRST.entrySet()) {
+            ConfigurationSection p = s.getConfigurationSection(e.getKey());
+            if (p == null) return false;
+            List<String> v = e.getValue();
+            if (!name(p.getString("a")).equals(name(v.get(0))) || !name(p.getString("b")).equals(name(v.get(1)))
+                    || !name(p.getString("c")).equals(name(v.get(2)))) return false;
+        }
+        return true;
+    }
+
     /** "lime_terracotta" -> "minecraft:lime_terracotta". */
     static String name(String s) {
         s = s == null ? "" : s.trim().toLowerCase(java.util.Locale.ROOT);
