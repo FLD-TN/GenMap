@@ -121,8 +121,8 @@ public final class GenMapPlugin extends JavaPlugin implements Listener, MapRegen
         if (bundled != null) getConfig().setDefaults(bundled);
         settings = MapSettings.from(getConfig());
         YamlConfiguration p = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "palettes.yml"));
-        // the 6 mixed palettes of the first jar, untouched: the one-colour sets of the jar are used instead
-        if (Palettes.isFirstDefault(p)) {
+        // the palettes of an older jar, untouched: the sets of this jar are used instead
+        if (Palettes.isOldDefault(p)) {
             YamlConfiguration bp = bundled("palettes.yml");
             if (bp != null) p = bp;
         }

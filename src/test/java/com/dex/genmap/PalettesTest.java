@@ -24,9 +24,20 @@ class PalettesTest {
                 + "  bang-gia: {name: f, a: minecraft:white_concrete, b: minecraft:light_blue_concrete, c: minecraft:light_gray_terracotta}\n";
         YamlConfiguration y = new YamlConfiguration();
         y.loadFromString(first);
-        assertTrue(Palettes.isFirstDefault(y));
+        assertTrue(Palettes.isOldDefault(y));
         y.set("palettes.sa-mac.b", "minecraft:sand");
-        assertFalse(Palettes.isFirstDefault(y), "edited by hand: kept");
+        assertFalse(Palettes.isOldDefault(y), "edited by hand: kept");
+
+        String second = "palettes:\n"
+                + "  rung-xanh: {name: a, a: lime_terracotta, b: lime_concrete, c: cyan_terracotta}\n"
+                + "  vang: {name: b, a: yellow_terracotta, b: yellow_concrete, c: yellow_terracotta}\n"
+                + "  do: {name: c, a: red_terracotta, b: red_concrete, c: red_terracotta}\n"
+                + "  cam: {name: d, a: orange_terracotta, b: orange_concrete, c: orange_terracotta}\n"
+                + "  xanh-la: {name: e, a: green_terracotta, b: green_concrete, c: green_terracotta}\n"
+                + "  xanh-ngoc: {name: f, a: cyan_terracotta, b: cyan_concrete, c: cyan_terracotta}\n";
+        YamlConfiguration y2 = new YamlConfiguration();
+        y2.loadFromString(second);
+        assertTrue(Palettes.isOldDefault(y2), "second jar sets: replaced too");
 
         YamlConfiguration bundled = new YamlConfiguration();
         try (var in = new InputStreamReader(PalettesTest.class.getClassLoader().getResourceAsStream("palettes.yml"),
@@ -34,7 +45,7 @@ class PalettesTest {
             bundled.load(in);
         }
         Palettes p = Palettes.load(bundled, null);
-        assertEquals(6, p.ids().size());
+        assertEquals(java.util.List.of("rung-xanh", "vang", "do", "hong", "cam", "tim-hong", "tim"), p.ids());
         // one colour per set: wall and trim of the same colour
         for (String id : p.ids()) {
             String a = p.get(id).a().replace("_terracotta", "");

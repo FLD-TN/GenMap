@@ -24,18 +24,23 @@ palettes:
     a: minecraft:red_terracotta
     b: minecraft:red_concrete
     c: minecraft:red_terracotta
+  hong:
+    name: 'Hồng'
+    a: minecraft:pink_terracotta
+    b: minecraft:pink_concrete
+    c: minecraft:pink_terracotta
   cam:
     name: 'Cam'
     a: minecraft:orange_terracotta
     b: minecraft:orange_concrete
     c: minecraft:orange_terracotta
-  xanh-la:
-    name: 'Xanh lá'
-    a: minecraft:green_terracotta
-    b: minecraft:green_concrete
-    c: minecraft:green_terracotta
-  xanh-ngoc:
-    name: 'Xanh ngọc'
-    a: minecraft:cyan_terracotta
-    b: minecraft:cyan_concrete
-    c: minecraft:cyan_terracotta
+  tim-hong:
+    name: 'Tím hồng'
+    a: minecraft:magenta_terracotta
+    b: minecraft:magenta_concrete
+    c: minecraft:magenta_terracotta
+  tim:
+    name: 'Tím'
+    a: minecraft:purple_terracotta
+    b: minecraft:purple_concrete
+    c: minecraft:purple_terracotta

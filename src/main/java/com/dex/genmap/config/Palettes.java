@@ -56,11 +56,24 @@ public final class Palettes {
             "sa-mac", List.of("white_terracotta", "yellow_concrete", "brown_terracotta"),
             "bang-gia", List.of("white_concrete", "light_blue_concrete", "light_gray_terracotta"));
 
-    /** The server file still holds exactly the palettes of the first jar (never edited). */
-    public static boolean isFirstDefault(YamlConfiguration y) {
+    /** palette id -> a, b, c of the second jar (17/11: green and cyan, replaced the same day by pink, magenta, purple). */
+    private static final Map<String, List<String>> SECOND = Map.of(
+            "rung-xanh", List.of("lime_terracotta", "lime_concrete", "cyan_terracotta"),
+            "vang", List.of("yellow_terracotta", "yellow_concrete", "yellow_terracotta"),
+            "do", List.of("red_terracotta", "red_concrete", "red_terracotta"),
+            "cam", List.of("orange_terracotta", "orange_concrete", "orange_terracotta"),
+            "xanh-la", List.of("green_terracotta", "green_concrete", "green_terracotta"),
+            "xanh-ngoc", List.of("cyan_terracotta", "cyan_concrete", "cyan_terracotta"));
+
+    /** The server file still holds exactly the palettes of an older jar (never edited): the jar's sets are used. */
+    public static boolean isOldDefault(YamlConfiguration y) {
+        return same(y, FIRST) || same(y, SECOND);
+    }
+
+    private static boolean same(YamlConfiguration y, Map<String, List<String>> old) {
         ConfigurationSection s = y.getConfigurationSection("palettes");
-        if (s == null || !s.getKeys(false).equals(FIRST.keySet())) return false;
-        for (Map.Entry<String, List<String>> e : FIRST.entrySet()) {
+        if (s == null || !s.getKeys(false).equals(old.keySet())) return false;
+        for (Map.Entry<String, List<String>> e : old.entrySet()) {
             ConfigurationSection p = s.getConfigurationSection(e.getKey());
             if (p == null) return false;
             List<String> v = e.getValue();
