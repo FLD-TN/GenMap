@@ -21,11 +21,13 @@ import java.util.Set;
  * @param pits          groups of sunken cubes of the template (moved every week)
  * @param originalPits  ground cells that were sunken in the template (filled with plain ground when a pit moves away)
  * @param plainGround   ground cells that are plain (bedrock + whole surface): used to fill an old pit
+ * @param spawnCells    cells of the untouched columns (spawn, ring): only written into a preview world
  */
 public record Library(Grid grid, int cx0, int cz0, int cx1, int cz1, int ground, int top,
                       List<Piece> pieces, double[] occ, double[] occAbove, double[] occAboveEmpty,
                       Map<Long, Piece> skeleton, Set<Long> untouched, Set<Long> pitColumns,
-                      List<PitGroup> pits, Set<Long> originalPits, List<Long> plainGround) {
+                      List<PitGroup> pits, Set<Long> originalPits, List<Long> plainGround,
+                      Map<Long, Piece> spawnCells) {
 
     /** Sunken cubes next to each other: {@code cells[i]} = {dx, dz} from the group's corner, {@code pieces[i]} its blocks. */
     public record PitGroup(int w, int d, List<int[]> cells, List<Piece> pieces) {

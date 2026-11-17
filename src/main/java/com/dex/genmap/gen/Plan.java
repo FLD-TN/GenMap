@@ -13,7 +13,11 @@ import java.util.Map;
  */
 public final class Plan {
 
-    public record Placement(Piece piece, Transform transform) {
+    /** {@code exact}: written with the template colours (spawn in a preview), not the week's palette. */
+    public record Placement(Piece piece, Transform transform, boolean exact) {
+        public Placement(Piece piece, Transform transform) {
+            this(piece, transform, false);
+        }
     }
 
     public static final Placement EMPTY = new Placement(null, Transform.NONE);

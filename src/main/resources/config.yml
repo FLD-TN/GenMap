@@ -30,8 +30,9 @@ random-shells:
   # Tỉ lệ số mặt của vỏ (không bao giờ 6 mặt: luôn có lối vào)
   faces: { 5: 30, 4: 30, 3: 25, 2: 10, 1: 5 }
   floor-chance: 0.85
-  door-chance: 0.4
-  window-chance: 0.3
+  # Cửa (3 x 4) / cửa sổ khoét trên tường của mảnh ngẫu nhiên. 0 = tường liền như map gốc (lối vào là mặt bị thiếu)
+  door-chance: 0
+  window-chance: 0
   # Tỉ lệ block điểm xuyết (vai trò C của bộ màu) trên tường
   accent-chance: 0.08
   lights: { min: 2, max: 4 }

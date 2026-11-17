@@ -39,8 +39,18 @@ public final class Planner {
     }
 
     public static Plan plan(Library lib, long seed, Spec spec) {
+        return plan(lib, seed, spec, false);
+    }
+
+    /** {@code withSpawn}: also the spawn / untouched cells, template colours (preview worlds only). */
+    public static Plan plan(Library lib, long seed, Spec spec, boolean withSpawn) {
         Random r = new Random(seed);
         Map<Long, Plan.Placement> cells = new HashMap<>();
+        if (withSpawn) {
+            for (Map.Entry<Long, Piece> e : lib.spawnCells().entrySet()) {
+                cells.put(e.getKey(), new Plan.Placement(e.getValue(), Transform.NONE, true));
+            }
+        }
 
         // 1. pits
         Map<Long, Plan.Placement> newPits = spec.pits() ? placePits(lib, r, spec) : Map.of();

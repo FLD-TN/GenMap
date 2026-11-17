@@ -40,7 +40,7 @@ class MainMapTest {
     }
 
     static Planner.Spec plannerSpec() {
-        Procedural.Spec shells = new Procedural.Spec(new int[]{0, 5, 10, 25, 30, 30}, 0.85, 0.4, 0.3, 0.08, 2, 4,
+        Procedural.Spec shells = new Procedural.Spec(new int[]{0, 5, 10, 25, 30, 30}, 0.85, 0, 0, 0.08, 2, 4,
                 "minecraft:lime_terracotta", "minecraft:lime_concrete", "minecraft:cyan_terracotta");
         return new Planner.Spec(0.3, true, true, true, 1, 400, Map.of(), shells);
     }
@@ -77,6 +77,9 @@ class MainMapTest {
         assertEquals(lib.pieces().size(), back.pieces().size());
         assertEquals(lib.skeleton().size(), back.skeleton().size());
 
+        assertTrue(back.spawnCells().size() > 20, "spawn kept for previews");
+        Plan withSpawn = Planner.plan(back, 42L, plannerSpec(), true);
+        for (long k : back.spawnCells().keySet()) assertTrue(withSpawn.cells().get(k).exact());
         Plan a = Planner.plan(back, 42L, plannerSpec());
         long t2 = System.currentTimeMillis();
         Plan b = Planner.plan(back, 42L, plannerSpec());

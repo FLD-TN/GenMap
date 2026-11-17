@@ -209,7 +209,8 @@ public final class Applier {
                         cellTop = g.minY(g.cellY(y)) + 15;
                     }
                     if (p == null) continue;
-                    String state = palette.remap(plan.sourceState(p, x, y, z), roleA, roleB, roleC);
+                    String src = plan.sourceState(p, x, y, z);
+                    String state = p.exact() ? src : palette.remap(src, roleA, roleB, roleC);
                     BlockData want = data(state, p.transform());
                     if (snap.getBlockData(lx, y, lz).equals(want)) continue;
                     if (n == where.length) {

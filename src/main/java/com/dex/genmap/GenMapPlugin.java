@@ -125,6 +125,9 @@ public final class GenMapPlugin extends JavaPlugin implements Listener, MapRegen
         messages = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "messages.yml"));
         YamlConfiguration bm = bundled("messages.yml");
         if (bm != null) messages.setDefaults(bm);
+        // lines of the first jar that changed: an untouched old line takes the new default
+        if (messages.getStringList("learn-done").stream().anyMatch(l -> l.contains("khoét cửa"))) messages.set("learn-done", null);
+        if (messages.getString("preview-done", "").contains("Spawn không có")) messages.set("preview-done", null);
     }
 
     private YamlConfiguration bundled(String name) {
@@ -245,7 +248,7 @@ public final class GenMapPlugin extends JavaPlugin implements Listener, MapRegen
                 Bukkit.getScheduler().runTask(this, () -> {
                     library = lib;
                     busy = false;
-                    send(by, "learn-done", "pieces", r.pieces(), "fixed", r.closedFixed(), "skipped", r.skipped(),
+                    send(by, "learn-done", "pieces", r.pieces(), "fixed", r.closed(), "skipped", r.skipped(),
                             "pits", r.pitCells(), "groups", r.pitGroups(), "cells", r.cells(),
                             "seconds", (System.currentTimeMillis() - t0) / 1000);
                 });
@@ -282,13 +285,18 @@ public final class GenMapPlugin extends JavaPlugin implements Listener, MapRegen
      * kept in spawn, bossbar for everybody); else a preview (bossbar for {@code admin} only).
      */
     void make(World world, long seed, Palette palette, boolean base, CommandSender admin, Consumer<Applier.Result> after) {
+        make(world, seed, palette, base, false, admin, after);
+    }
+
+    void make(World world, long seed, Palette palette, boolean base, boolean withSpawn, CommandSender admin,
+              Consumer<Applier.Result> after) {
         Library lib = library;
         busy = true;
         Planner.Spec spec = plannerSpec(lib);
         Bukkit.getScheduler().runTaskAsynchronously(this, () -> {
             Plan plan;
             try {
-                plan = Planner.plan(lib, seed, spec);
+                plan = Planner.plan(lib, seed, spec, withSpawn);
             } catch (RuntimeException ex) {
                 getLogger().log(Level.SEVERE, "Planning the map failed", ex);
                 Bukkit.getScheduler().runTask(this, () -> {
@@ -370,7 +378,7 @@ public final class GenMapPlugin extends JavaPlugin implements Listener, MapRegen
     void preview(CommandSender by, long seed, Palette pal) {
         World w = previewWorld();
         send(by, "preview-start", "seed", seed, "palette", pal.name());
-        make(w, seed, pal, false, by, res -> {
+        make(w, seed, pal, false, true, by, res -> {
             send(by, "preview-done", "changed", res.changed(), "seconds", res.millis() / 1000);
             if (by instanceof Player p && p.isOnline()) {
                 MapArea m = core().map();

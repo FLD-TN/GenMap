@@ -21,7 +21,7 @@ import java.util.function.Predicate;
  *     <li>ground layer: kept (skeleton); its sunken cubes become pit groups that move every week;</li>
  *     <li>cells touching a no-build area (KOTH, road corridors): kept (skeleton);</li>
  *     <li>columns touching the spawn or an "untouched" area: never written;</li>
- *     <li>every other cell with at least {@code minBlocks} blocks is a piece (closed pieces get a door), and how
+ *     <li>every other cell with at least {@code minBlocks} blocks is a piece (closed pieces are left out), and how
  *     often each layer has a cube (alone / above another cube) is counted.</li>
  * </ul>
  */
@@ -40,7 +40,8 @@ public final class Learner {
     }
 
     /** What was found, for the admin. */
-    public record Report(int cells, int pieces, int closedFixed, int skipped, int pitGroups, int pitCells) {
+    /** {@code closed}: pieces left out because no air inside reaches the outside (6 full faces). */
+    public record Report(int cells, int pieces, int closed, int skipped, int pitGroups, int pitCells) {
     }
 
     private Report report;
@@ -89,6 +90,14 @@ public final class Learner {
             }
         }
 
+        Map<Long, Piece> spawnCells = new LinkedHashMap<>();
+        for (long col : untouched) {
+            for (int cy = ground; cy <= top; cy++) {
+                long k = Grid.key(Grid.keyX(col), cy, Grid.keyZ(col));
+                Piece.Builder b = builders.get(k);
+                if (b != null) spawnCells.put(k, b.build());
+            }
+        }
         Map<Long, Piece> skeleton = new LinkedHashMap<>();
         Set<Long> originalPits = new HashSet<>();
         List<Long> plain = new ArrayList<>();
@@ -120,7 +129,7 @@ public final class Learner {
         int[] totalAboveEmpty = new int[layers];
         int[] hasAboveEmpty = new int[layers];
         List<Piece> pieces = new ArrayList<>();
-        int closedFixed = 0;
+        int closedCount = 0;
         int skipped = 0;
         int cells = 0;
         for (int cx = cx0; cx <= cx1; cx++) {
@@ -154,11 +163,9 @@ public final class Learner {
                             if (cube) hasAboveEmpty[i]++;
                         }
                     }
-                    if (cube) {
-                        Piece open = openUp(p, k);
-                        if (open != p) closedFixed++;
-                        pieces.add(open);
-                    }
+                    // Pika: a cube always has a way in; a closed one (6 full faces) is not used
+                    if (cube && closed(p)) closedCount++;
+                    else if (cube) pieces.add(p);
                     below = cube;
                 }
             }
@@ -167,9 +174,9 @@ public final class Learner {
         double[] occAbove = ratio(hasAbove, totalAbove);
         double[] occAboveEmpty = ratio(hasAboveEmpty, totalAboveEmpty);
         List<Library.PitGroup> pits = groups(originalPits, skeleton);
-        report = new Report(cells, pieces.size(), closedFixed, skipped, pits.size(), originalPits.size());
+        report = new Report(cells, pieces.size(), closedCount, skipped, pits.size(), originalPits.size());
         return new Library(g, cx0, cz0, cx1, cz1, ground, top, List.copyOf(pieces), occ, occAbove, occAboveEmpty,
-                skeleton, untouched, pitColumns, pits, originalPits, List.copyOf(plain));
+                skeleton, untouched, pitColumns, pits, originalPits, List.copyOf(plain), spawnCells);
     }
 
     private static double[] ratio(int[] a, int[] b) {
@@ -226,31 +233,6 @@ public final class Learner {
             out.add(new Library.PitGroup(maxX - minX + 1, maxZ - minZ + 1, offsets, pieces));
         }
         return out;
-    }
-
-    /**
-     * Pika: a cube always has a way in. A piece with air inside that cannot be reached from outside gets a door
-     * 3 wide, 4 high, on one side (cut up to 3 blocks deep). Solid pieces (no air inside) stay as they are.
-     */
-    static Piece openUp(Piece p, long seed) {
-        if (!closed(p)) return p;
-        Piece.Builder b = p.toBuilder();
-        int side = (int) Math.floorMod(seed ^ (seed >>> 21), 4L);
-        for (int depth = 0; depth < 3; depth++) {
-            for (int u = 6; u <= 8; u++) {
-                for (int y = 1; y <= 4; y++) {
-                    switch (side) {
-                        case 0 -> b.set(depth, y, u, Piece.AIR);
-                        case 1 -> b.set(15 - depth, y, u, Piece.AIR);
-                        case 2 -> b.set(u, y, depth, Piece.AIR);
-                        default -> b.set(u, y, 15 - depth, Piece.AIR);
-                    }
-                }
-            }
-            Piece q = b.build();
-            if (!closed(q)) return q;
-        }
-        return b.build();
     }
 
     private static boolean passable(String s) {

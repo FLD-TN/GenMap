@@ -35,7 +35,8 @@ public record MapSettings(String template, int groundY, int minBlocks, List<Stri
         return new MapSettings(c.getString("template", "template"), c.getInt("ground-y", 83),
                 Math.max(1, c.getInt("learn.min-blocks", 30)), c.getStringList("untouched-areas"),
                 clamp(c.getDouble("random-shells.share", 0.3)), faces, clamp(c.getDouble("random-shells.floor-chance", 0.85)),
-                clamp(c.getDouble("random-shells.door-chance", 0.4)), clamp(c.getDouble("random-shells.window-chance", 0.3)),
+                oldDefault(c.getDouble("random-shells.door-chance", 0), 0.4),
+                oldDefault(c.getDouble("random-shells.window-chance", 0), 0.3),
                 clamp(c.getDouble("random-shells.accent-chance", 0.08)), Math.max(0, c.getInt("random-shells.lights.min", 2)),
                 Math.max(0, c.getInt("random-shells.lights.max", 4)), c.getBoolean("transform.rotate", true),
                 c.getBoolean("transform.mirror", true), density, c.getBoolean("pits.enabled", true),
@@ -44,6 +45,11 @@ public record MapSettings(String template, int groundY, int minBlocks, List<Stri
                 c.getBoolean("apply.clear-entities", true), c.getBoolean("bossbar.enabled", true),
                 c.getString("bossbar.color", "GREEN"), Math.max(0, c.getInt("palette.no-repeat-weeks", 2)),
                 c.getString("preview-world", "genmap_preview"));
+    }
+
+    /** The first jar wrote 0.4 / 0.3 (doors, windows) into config.yml: that old default now reads as 0. */
+    private static double oldDefault(double v, double old) {
+        return Math.abs(v - old) < 1e-9 ? 0 : clamp(v);
     }
 
     private static double clamp(double v) {

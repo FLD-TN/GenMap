@@ -90,7 +90,7 @@ class CoreLogicTest {
     }
 
     @Test
-    void closedBoxGetsADoor() {
+    void closedBoxIsDetected() {
         Piece.Builder b = new Piece.Builder();
         for (int i = 0; i < 4096; i++) {
             int x = i & 15, z = (i >> 4) & 15, y = i >> 8;
@@ -98,8 +98,10 @@ class CoreLogicTest {
         }
         Piece closed = b.build();
         assertTrue(LearnerAccess.closed(closed));
-        Piece open = LearnerAccess.openUp(closed, 3);
-        assertFalse(LearnerAccess.closed(open));
+        // one 2 x 2 hole in a wall opens it
+        Piece.Builder o = closed.toBuilder();
+        for (int y = 5; y <= 6; y++) for (int z = 5; z <= 6; z++) o.set(0, y, z, Piece.AIR);
+        assertFalse(LearnerAccess.closed(o.build()));
         // a solid block of stone has no air inside: not "closed", kept
         Piece.Builder s = new Piece.Builder();
         for (int i = 0; i < 4096; i++) s.set(i, "minecraft:stone");

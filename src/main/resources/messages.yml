@@ -28,7 +28,7 @@ learn-start: '&#BFC7D5Đang đọc bản mẫu, đợi chút...'
 # %pieces% %fixed% %skipped% %pits% %groups% %cells% %seconds%
 learn-done:
   - '&#7CFC9A✔ Đã học xong trong &f%seconds% &#7CFC9Agiây'
-  - '&7- Mảnh cube: &f%pieces% &7(khoét cửa &f%fixed%&7, bỏ vì block không phá được &f%skipped%&7)'
+  - '&7- Mảnh cube: &f%pieces% &7(bỏ &f%fixed% &7mảnh kín 6 mặt, &f%skipped% &7mảnh có block không phá được)'
   - '&7- Cube hầm: &f%pits% &7trong &f%groups% &7cụm'
   - '&7- Ô ngẫu nhiên: &f%cells%'
 learn-failed: '&#FF6B6B✘ Đọc bản mẫu bị lỗi: &f%error%'
@@ -39,7 +39,7 @@ cubes-claimed: '&#FF6B6B✘ Còn &f%count% &#FF6B6Bcube đang có chủ: chỉ s
 confirm: '&#FFD166Sinh lại map thật (xoá mọi thứ ngoài khung)? Gõ lại kèm &fconfirm'
 # %seed% %palette%
 preview-start: '&#BFC7D5Đang sinh map xem trước (seed &f%seed%&#BFC7D5, bộ màu &f%palette%&#BFC7D5)...'
-preview-done: '&#7CFC9A✔ Map xem trước xong (&f%changed% &#7CFC9Ablock, &f%seconds% &#7CFC9Agiây). Spawn không có trong bản xem trước'
+preview-done: '&#7CFC9A✔ Map xem trước xong (&f%changed% &#7CFC9Ablock, &f%seconds% &#7CFC9Agiây)'
 generate-start: '&#BFC7D5Đang sinh lại map (seed &f%seed%&#BFC7D5, bộ màu &f%palette%&#BFC7D5)...'
 generate-done: '&#7CFC9A✔ Sinh lại map xong (&f%changed% &#7CFC9Ablock, &f%seconds% &#7CFC9Agiây)'
 info:

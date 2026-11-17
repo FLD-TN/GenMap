@@ -21,7 +21,7 @@ import java.util.zip.GZIPOutputStream;
 public final class LibraryIO {
 
     private static final int MAGIC = 0x474D4150; // GMAP
-    private static final int VERSION = 1;
+    private static final int VERSION = 2;
 
     private LibraryIO() {
     }
@@ -62,6 +62,11 @@ public final class LibraryIO {
             }
             longs(out, lib.originalPits());
             longs(out, lib.plainGround());
+            out.writeInt(lib.spawnCells().size());
+            for (Map.Entry<Long, Piece> e : lib.spawnCells().entrySet()) {
+                out.writeLong(e.getKey());
+                piece(out, e.getValue());
+            }
         }
         Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING);
     }
@@ -71,7 +76,7 @@ public final class LibraryIO {
                 Files.newInputStream(file.toPath()))))) {
             if (in.readInt() != MAGIC) throw new IOException("not a GenMap library");
             int version = in.readInt();
-            if (version != VERSION) throw new IOException("library version " + version + ", run /genmap learn again");
+            if (version < 1 || version > VERSION) throw new IOException("library version " + version + ", run /genmap learn again");
             Grid grid = new Grid(in.readInt(), in.readInt(), in.readInt());
             int cx0 = in.readInt();
             int cz0 = in.readInt();
@@ -106,8 +111,13 @@ public final class LibraryIO {
             }
             Set<Long> originalPits = new HashSet<>(longs(in));
             List<Long> plain = longs(in);
+            Map<Long, Piece> spawn = new LinkedHashMap<>();
+            if (version >= 2) {
+                int n2 = in.readInt();
+                for (int i = 0; i < n2; i++) spawn.put(in.readLong(), piece(in));
+            }
             return new Library(grid, cx0, cz0, cx1, cz1, ground, top, pieces, occ, occAbove, occAboveEmpty, skeleton,
-                    untouched, pitColumns, pits, originalPits, plain);
+                    untouched, pitColumns, pits, originalPits, plain, spawn);
         }
     }
 

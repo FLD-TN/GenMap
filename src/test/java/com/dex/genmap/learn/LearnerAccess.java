@@ -11,8 +11,4 @@ public final class LearnerAccess {
     public static boolean closed(Piece p) {
         return Learner.closed(p);
     }
-
-    public static Piece openUp(Piece p, long seed) {
-        return Learner.openUp(p, seed);
-    }
 }
