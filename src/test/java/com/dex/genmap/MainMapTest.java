@@ -47,6 +47,35 @@ class MainMapTest {
     }
 
     @Test
+    void facesOfTheRealMap() throws Exception {
+        Assumptions.assumeTrue(new File(MAIN, "region").isDirectory(), "map Main not here");
+        Library lib = new Learner().learn(spec(), BlockSource.regionFolder(MAIN));
+        com.dex.genmap.gen.FaceBook book = com.dex.genmap.gen.FaceBook.learn(lib.pieces(), "minecraft:lime_terracotta",
+                "minecraft:lime_concrete");
+        int plain = 0;
+        long concrete = 0;
+        for (int i = 0; i < book.size(); i++) {
+            int c = 0;
+            for (int u = 1; u <= 14; u++) for (int v = 1; v <= 14; v++) if (book.concrete(i, 0, u, v)) c++;
+            if (c == 0 || c == 196) plain++;
+            concrete += c;
+        }
+        System.out.println("faces " + book.size() + " (of " + lib.pieces().size() * 6 + "), plain " + plain
+                + ", concrete " + Math.round(100.0 * concrete / Math.max(1, book.size() * 196L)) + "%");
+        StringBuilder sb = new StringBuilder();
+        for (int v = 1; v <= 14; v++) {
+            for (int f = 0; f < 4; f++) {
+                int i = (f * 97 + 13) % book.size();
+                for (int u = 1; u <= 14; u++) sb.append(book.concrete(i, 0, u, v) ? '#' : '.');
+                sb.append("   ");
+            }
+            sb.append('\n');
+        }
+        System.out.print(sb);
+        assertTrue(book.size() > 100);
+    }
+
+    @Test
     void learnAndPlanTheRealMap() throws Exception {
         Assumptions.assumeTrue(new File(MAIN, "region").isDirectory(), "map Main not here");
         long t0 = System.currentTimeMillis();

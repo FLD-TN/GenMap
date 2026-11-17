@@ -2,10 +2,11 @@ package com.dex.genmap.gen;
 
 /**
  * Colours of the cube shells, like the template: the 12 edges of a cube in the frame block (palette C, cyan
- * terracotta), the 14 x 14 inside of every face a natural mix of the palette's terracotta (A) and concrete (B).
+ * terracotta), the 14 x 14 inside of every face in the palette's terracotta (A) and concrete (B).
  * <p>
- * The mix: a smooth random density over the face (value noise), turned into blocks by a 2 x 2 dither, so the face
- * flows from plain terracotta through loose dots and checker to concrete, in blotches of its own on every face.
+ * Learned mode ({@link #withBook}): a face is one of the template's own faces ({@link FaceBook}), turned or mirrored;
+ * the template's cubes keep their faces. Noise mode: a smooth random density over the face (value noise) in 2 x 2
+ * terracotta clusters on a concrete ground, every cube repainted.
  * Only blocks of the 3 palette roles are painted; glass, stairs, lights and the like stay. Everything is a hash of
  * the plan seed and the position, so the same seed paints the same map.
  */
@@ -19,6 +20,8 @@ public final class FacePaint {
     private final double contrast;
     private final double full;
     private final double bias;
+    private final boolean learned;
+    private final FaceBook book;
 
     /**
      * @param plainChance faces in one colour only (0..1)
@@ -28,11 +31,33 @@ public final class FacePaint {
      * @param bias        mean density of the terracotta clusters (0.5 = as much as concrete, more = terracotta wins)
      */
     public FacePaint(double plainChance, double scale, double contrast, double full, double bias) {
+        this(plainChance, scale, contrast, full, bias, false, null);
+    }
+
+    /** @param learned faces from the template ({@link #withBook}), the noise mix when the template gave none */
+    public FacePaint(double plainChance, double scale, double contrast, double full, double bias, boolean learned,
+                     FaceBook book) {
         this.plainChance = Math.max(0, Math.min(1, plainChance));
         this.scale = Math.max(1, scale);
         this.contrast = Math.max(0.1, contrast);
         this.full = Math.max(0, Math.min(1, full));
         this.bias = Math.max(0, Math.min(1, bias));
+        this.learned = learned;
+        this.book = book;
+    }
+
+    public boolean learned() {
+        return learned;
+    }
+
+    /** The same settings with the faces of a learned template. */
+    public FacePaint withBook(FaceBook book) {
+        return new FacePaint(plainChance, scale, contrast, full, bias, learned, book);
+    }
+
+    /** Faces taken from the template: its own cubes are left as they are, only random shells are painted. */
+    public boolean keepsTemplate() {
+        return learned && book != null && book.size() > 0;
     }
 
     /**
@@ -62,7 +87,12 @@ public final class FacePaint {
             u = x;
             v = y;
         }
-        return concrete(mix(cellSeed, face + 1), u, v) ? pal.b() : pal.a();
+        long fs = mix(cellSeed, face + 1);
+        if (keepsTemplate()) {
+            int i = (int) Math.floorMod(fs >>> 8, (long) book.size());
+            return book.concrete(i, (int) ((fs >>> 3) & 7), u, v) ? pal.b() : pal.a();
+        }
+        return concrete(fs, u, v) ? pal.b() : pal.a();
     }
 
     /**

@@ -54,10 +54,11 @@ public record MapSettings(String template, int groundY, int minBlocks, List<Stri
 
     /** {@code paint}: frame + face patterns of the week's cubes; {@code null} = template look, palette remap only. */
     private static FacePaint paint(FileConfiguration c) {
-        if (!c.getBoolean("paint.enabled", true)) return null;
+        String mode = c.getString("paint.mode", "learned").trim().toLowerCase(java.util.Locale.ROOT);
+        if (!c.getBoolean("paint.enabled", true) || mode.equals("off")) return null;
         return new FacePaint(c.getDouble("paint.plain-chance", 0.03), c.getDouble("paint.scale", 5),
                 c.getDouble("paint.contrast", 1.6), c.getDouble("paint.cluster-full", 0.5),
-                c.getDouble("paint.terracotta", 0.75));
+                c.getDouble("paint.terracotta", 0.75), !mode.equals("noise"), null);
     }
 
     /** The first jar wrote 0.4 / 0.3 (doors, windows) into config.yml: that old default now reads as 0. */

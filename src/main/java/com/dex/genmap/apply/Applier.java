@@ -232,7 +232,8 @@ public final class Applier {
 
     /** The week's colour of a source block: frame and face pattern on a painted cube, else the palette remap. */
     private String painted(Plan.Placement p, String src, int x, int y, int z) {
-        if (paint != null && p.paint() && (src.equals(roleA) || src.equals(roleB) || src.equals(roleC))) {
+        if (paint != null && p.paint() && (p.shell() || !paint.keepsTemplate())
+                && (src.equals(roleA) || src.equals(roleB) || src.equals(roleC))) {
             Grid g = plan.library().grid();
             int cx = g.cellX(x);
             int cy = g.cellY(y);

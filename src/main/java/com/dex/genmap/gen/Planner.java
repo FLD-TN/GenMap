@@ -107,7 +107,7 @@ public final class Planner {
                     }
                     boolean shell = pieces.isEmpty() || r.nextDouble() < spec.randomShare();
                     Plan.Placement p = shell
-                            ? Plan.Placement.cube(Procedural.make(r, spec.shells()), Transform.NONE)
+                            ? Plan.Placement.shell(Procedural.make(r, spec.shells()))
                             : Plan.Placement.cube(pieces.get(r.nextInt(pieces.size())), transform(r, spec));
                     cells.put(k, p);
                     below = true;

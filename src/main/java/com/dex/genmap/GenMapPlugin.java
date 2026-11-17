@@ -10,6 +10,8 @@ import com.dex.genmap.apply.Applier;
 import com.dex.genmap.config.History;
 import com.dex.genmap.config.MapSettings;
 import com.dex.genmap.config.Palettes;
+import com.dex.genmap.gen.FaceBook;
+import com.dex.genmap.gen.FacePaint;
 import com.dex.genmap.gen.Palette;
 import com.dex.genmap.gen.Plan;
 import com.dex.genmap.gen.Planner;
@@ -314,7 +316,7 @@ public final class GenMapPlugin extends JavaPlugin implements Listener, MapRegen
                 runningBase = base;
                 if (base) moveToSpawn();
                 showBar(base ? null : admin);
-                running = new Applier(this, world, plan, palette, settings.paint(), palettes.roleA(), palettes.roleB(),
+                running = new Applier(this, world, plan, palette, paint(lib), palettes.roleA(), palettes.roleB(),
                         palettes.roleC(),
                         settings.budgetMs(), settings.chunksInFlight(), settings.clearEntities(), this::progress, res -> {
                     running = null;
@@ -330,6 +332,24 @@ public final class GenMapPlugin extends JavaPlugin implements Listener, MapRegen
                 running.start();
             });
         });
+    }
+
+    private Library bookOf;
+    private String bookRoles;
+    private FaceBook book;
+
+    /** Face painting of {@code config.yml}, with the template's faces when it learns them (kept per library). */
+    private FacePaint paint(Library lib) {
+        FacePaint p = settings.paint();
+        if (p == null || !p.learned()) return p;
+        String roles = palettes.roleA() + "|" + palettes.roleB();
+        if (book == null || bookOf != lib || !roles.equals(bookRoles)) {
+            book = FaceBook.learn(lib.pieces(), palettes.roleA(), palettes.roleB());
+            bookOf = lib;
+            bookRoles = roles;
+            getLogger().info("Faces learned from the template: " + book.size());
+        }
+        return p.withBook(book);
     }
 
     /** Weekly reset (GenCore): a new seed and a palette not used the last weeks. */

@@ -15,19 +15,24 @@ public final class Plan {
 
     /**
      * {@code exact}: written with the template colours (spawn in a preview), not the week's palette.
-     * {@code paint}: a cube of the week (template piece or random shell): frame and faces repainted ({@link FacePaint}).
+     * {@code paint}: a cube of the week (template piece or random shell): frame and faces painted ({@link FacePaint}).
+     * {@code shell}: a random shell (always painted); a template piece keeps its faces when they are learned.
      */
-    public record Placement(Piece piece, Transform transform, boolean exact, boolean paint) {
+    public record Placement(Piece piece, Transform transform, boolean exact, boolean paint, boolean shell) {
         public Placement(Piece piece, Transform transform) {
-            this(piece, transform, false, false);
+            this(piece, transform, false, false, false);
         }
 
         public Placement(Piece piece, Transform transform, boolean exact) {
-            this(piece, transform, exact, false);
+            this(piece, transform, exact, false, false);
         }
 
         public static Placement cube(Piece piece, Transform transform) {
-            return new Placement(piece, transform, false, true);
+            return new Placement(piece, transform, false, true, false);
+        }
+
+        public static Placement shell(Piece piece) {
+            return new Placement(piece, Transform.NONE, false, true, true);
         }
     }
 

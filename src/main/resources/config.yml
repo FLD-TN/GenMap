@@ -38,12 +38,15 @@ random-shells:
   accent-chance: 0.08
   lights: { min: 2, max: 4 }
 
-# Tô màu cube của tuần (mảnh bản mẫu + mảnh ngẫu nhiên), như map gốc:
-# 12 cạnh cube = viền (block c của bộ màu, cyan terracotta); phần trong mỗi mặt (14 x 14) = terracotta + concrete
-# của bộ màu xen kẽ tự nhiên: chỗ thưa, chỗ dày, chỗ đan bàn cờ, mỗi mặt mỗi khác, không theo mẫu cố định.
-# Chỉ tô block màu của bộ, kính / cầu thang / đèn giữ nguyên.
+# Tô màu cube của tuần: 12 cạnh cube = viền (block c của bộ màu, cyan terracotta), phần trong mỗi mặt (14 x 14) =
+# terracotta + concrete của bộ màu. Chỉ tô block màu của bộ, kính / cầu thang / đèn giữ nguyên.
 paint:
-  enabled: true
+  # learned = học từ map gốc: cube của bản mẫu giữ nguyên mặt của nó, mảnh ngẫu nhiên lấy 1 mặt có thật của map gốc
+  #           (xoay / lật ngẫu nhiên) cho từng mặt
+  # noise   = tự sinh mọi mặt (các dòng plain-chance .. terracotta bên dưới)
+  # off     = không tô, chỉ đổi màu theo bộ
+  mode: learned
+  # Các dòng dưới chỉ dùng cho mode noise
   # Tỉ lệ mặt chỉ 1 màu (không xen kẽ). 0.03 = 3 mặt / 100
   plain-chance: 0.03
   # Độ rộng các mảng (block): lớn = mảng to, ít đổi; nhỏ = đổi liên tục
