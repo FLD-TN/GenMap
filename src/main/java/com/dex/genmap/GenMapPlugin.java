@@ -136,7 +136,7 @@ public final class GenMapPlugin extends JavaPlugin implements Listener, MapRegen
         if (messages.getStringList("learn-done").stream().anyMatch(l -> l.contains("khoét cửa"))) messages.set("learn-done", null);
         if (messages.getString("preview-done", "").contains("Spawn không có")) messages.set("preview-done", null);
         String px = messages.getString("prefix");
-        if ("&8[&#7CFC9AGenMap&8] ".equals(px) || "&8(&#E09A00G&#E6AA1Ce&#ECB938n&#F3C954P&#F9D870v&#FFE88CP&8) ".equals(px)) messages.set("prefix", null);
+        if ("&8[&#7CFC9AGenMap&8] ".equals(px) || "&8(&#E09A00G&#E6AA1Ce&#ECB938n&#F3C954P&#F9D870v&#FFE88CP&8) ".equals(px) || "&8(&#E09A00G&#E6AA1CE&#ECB938N&#F3C954P&#F9D870V&#FFE88CP&8) ".equals(px)) messages.set("prefix", null);
     }
 
     private YamlConfiguration bundled(String name) {
