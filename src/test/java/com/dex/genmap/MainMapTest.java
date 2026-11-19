@@ -21,22 +21,22 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The real map Main (GenPvP-Minerua/Main, kept out of the repo, the copy from before the move onto chunks: grid
- * 9 4 1, ground y 83; the server copy is now grid 0 0 0, ground y 79): learn it with the numbers of GenCore's config and
- * plan a few weeks. Skipped when the folder is not there.
+ * The real map Main (GenPvP-Minerua/Main, kept out of the repo; on chunks since 17/11/2026: grid 0 0 0, ground y 79):
+ * learn it with the numbers of GenCore's config and plan a few weeks. Skipped when the folder is not there.
  */
 class MainMapTest {
 
     static final File MAIN = new File("../Main");
 
     static Learner.Spec spec() {
-        List<Box> untouched = List.of(new Box("spawn", -23, -64, -15, 24, 320, 32),
-                new Box("spawn-ring", -39, -64, -31, 40, 320, 48));
-        List<Box> areas = List.of(new Box("koth", -23, -64, -111, 24, 320, -64),
-                new Box("road-north", -7, -64, -63, 8, 99, -32), new Box("road-south", -7, -64, 49, 8, 99, 272),
-                new Box("road-west", -263, -64, 1, -40, 99, 16), new Box("road-east", 41, -64, 1, 264, 99, 16),
-                new Box("road-north-far", -7, -64, -255, 8, 99, -112));
-        return new Learner.Spec(new Grid(9, 4, 1), -263, -255, 264, 272, 211, 83, untouched, areas, 30,
+        // map Main on chunks (17/11/2026): grid 0 0 0, ground y 79, play area of GenCore config.yml
+        List<Box> untouched = List.of(new Box("spawn", -32, -64, -16, 15, 320, 31),
+                new Box("spawn-ring", -48, -64, -32, 31, 320, 47));
+        List<Box> areas = List.of(new Box("koth", -32, -64, -112, 15, 320, -65),
+                new Box("road-north", -16, -64, -64, -1, 95, -33), new Box("road-south", -16, -64, 48, -1, 95, 271),
+                new Box("road-west", -272, -64, 0, -49, 95, 15), new Box("road-east", 32, -64, 0, 255, 95, 15),
+                new Box("road-north-far", -16, -64, -256, -1, 95, -113));
+        return new Learner.Spec(new Grid(0, 0, 0), -272, -256, 255, 271, 207, 79, untouched, areas, 30,
                 s -> s.startsWith("minecraft:bedrock") || s.startsWith("minecraft:barrier"));
     }
 
