@@ -361,11 +361,20 @@ public final class GenMapPlugin extends JavaPlugin implements Listener, MapRegen
         return lib != null && !busy && matchesCore(lib) && Bukkit.getWorld(core().settings().baseWorld()) != null;
     }
 
+    /** Result of the last {@link #regenerate} (GenCore keeps the server closed when it failed). */
+    private volatile boolean lastOk = true;
+
+    @Override
+    public boolean lastOk() {
+        return lastOk;
+    }
+
     @Override
     public void regenerate(int week, Runnable done) {
         World w = Bukkit.getWorld(core().settings().baseWorld());
         if (!ready() || w == null) {
             getLogger().severe("GenMap is not ready: the map stays as it is");
+            lastOk = false;
             done.run();
             return;
         }
@@ -379,6 +388,7 @@ public final class GenMapPlugin extends JavaPlugin implements Listener, MapRegen
             } else {
                 broadcast("regen-failed");
             }
+            lastOk = res.ok();
             done.run();
         });
     }
