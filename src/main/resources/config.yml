@@ -13,6 +13,11 @@
 # Folder bản mẫu trong plugins/GenMap/
 template: template
 
+# Làm mới map lúc reset (GenCore): random = sinh map ngẫu nhiên từ bản mẫu + đổi bộ màu (như Pika).
+# original = mỗi lần đều trả về đúng map gốc của bản mẫu (màu gốc, không đổi gì), chỉ xoá đồ người chơi xây.
+# Trả về map gốc ngay bằng lệnh: /genmap restore confirm
+weekly-mode: random
+
 # y của mặt đất (map Main sau khi dời cho khớp chunk: 79). Tầng cube chứa y này = tầng đất: giữ nguyên, chỉ đổi
 # màu, cube hầm dời chỗ.
 ground-y: 79

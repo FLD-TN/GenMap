@@ -48,6 +48,7 @@ final class Commands implements TabExecutor {
                 }
                 run(s, sub.equals("generate"), a);
             }
+            case "restore" -> restore(s, a);
             case "info" -> info(s);
             case "palettes" -> plugin.send(s, "palettes", "list", String.join(", ", plugin.palettes().ids()));
             case "reload" -> {
@@ -106,6 +107,38 @@ final class Commands implements TabExecutor {
         plugin.generateNow(s, sd, pal);
     }
 
+    /** /genmap restore confirm: the base map back to the template exactly (its own colours). */
+    private void restore(CommandSender s, String[] a) {
+        if (plugin.busy()) {
+            plugin.send(s, "busy");
+            return;
+        }
+        Library lib = plugin.library();
+        if (lib == null) {
+            plugin.send(s, "no-library", "template", plugin.settings().template());
+            return;
+        }
+        if (!plugin.matchesCore(lib)) {
+            plugin.send(s, "grid-changed");
+            return;
+        }
+        if (plugin.templateWorld() == null) {
+            plugin.send(s, "no-template", "folder", "plugins/GenMap/" + plugin.settings().template());
+            return;
+        }
+        int claimed = GenMapPlugin.core().cubes().all().size();
+        if (claimed > 0) {
+            plugin.send(s, "cubes-claimed", "count", claimed);
+            return;
+        }
+        boolean confirm = a.length > 1 && a[a.length - 1].equalsIgnoreCase("confirm");
+        if (!confirm) {
+            plugin.send(s, "restore-confirm");
+            return;
+        }
+        plugin.restoreNow(s);
+    }
+
     private void info(CommandSender s) {
         Library lib = plugin.library();
         int week = GenMapPlugin.core().season().clock().week();
@@ -126,13 +159,15 @@ final class Commands implements TabExecutor {
         if (!s.hasPermission("genmap.admin")) return List.of();
         List<String> out = new ArrayList<>();
         if (a.length == 1) {
-            for (String x : List.of("learn", "preview", "generate", "info", "palettes", "reload")) {
+            for (String x : List.of("learn", "preview", "generate", "restore", "info", "palettes", "reload")) {
                 if (x.startsWith(a[0].toLowerCase(Locale.ROOT))) out.add(x);
             }
         } else if (a.length >= 2 && (a[0].equalsIgnoreCase("preview") || a[0].equalsIgnoreCase("generate"))) {
             for (String id : plugin.palettes().ids()) if (id.startsWith(a[a.length - 1].toLowerCase(Locale.ROOT))) out.add(id);
             if (a.length == 2 && a[0].equalsIgnoreCase("preview") && "close".startsWith(a[1].toLowerCase(Locale.ROOT))) out.add("close");
             if (a[0].equalsIgnoreCase("generate") && "confirm".startsWith(a[a.length - 1].toLowerCase(Locale.ROOT))) out.add("confirm");
+        } else if (a.length == 2 && a[0].equalsIgnoreCase("restore") && "confirm".startsWith(a[1].toLowerCase(Locale.ROOT))) {
+            out.add("confirm");
         }
         return out;
     }

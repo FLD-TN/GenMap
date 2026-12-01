@@ -300,12 +300,34 @@ public final class GenMapPlugin extends JavaPlugin implements Listener, MapRegen
     void make(World world, long seed, Palette palette, boolean base, boolean withSpawn, CommandSender admin,
               Consumer<Applier.Result> after) {
         Library lib = library;
-        busy = true;
         Planner.Spec spec = plannerSpec(lib);
+        write(world, palette, base, admin, "seed " + seed + ", palette " + palette.id(),
+                () -> Planner.plan(lib, seed, spec, withSpawn), after);
+    }
+
+    /** The template map exactly as it is (its own colours) into {@code world} ({@link OriginalPlan}). */
+    void makeOriginal(World world, boolean base, CommandSender admin, Consumer<Applier.Result> after) {
+        Library lib = library;
+        File tpl = templateWorld();
+        Palette any = palettes.pick(new Random(0), List.of());
+        write(world, any, base, admin, "original template map", () -> {
+            if (tpl == null) throw new IllegalStateException("no template folder");
+            try {
+                return com.dex.genmap.gen.OriginalPlan.build(lib, BlockSource.regionFolder(tpl));
+            } catch (IOException ex) {
+                throw new IllegalStateException(ex);
+            }
+        }, after);
+    }
+
+    private void write(World world, Palette palette, boolean base, CommandSender admin, String what,
+                       java.util.function.Supplier<Plan> planner, Consumer<Applier.Result> after) {
+        Library lib = library;
+        busy = true;
         Bukkit.getScheduler().runTaskAsynchronously(this, () -> {
             Plan plan;
             try {
-                plan = Planner.plan(lib, seed, spec, withSpawn);
+                plan = planner.get();
             } catch (RuntimeException ex) {
                 getLogger().log(Level.SEVERE, "Planning the map failed", ex);
                 Bukkit.getScheduler().runTask(this, () -> {
@@ -326,7 +348,7 @@ public final class GenMapPlugin extends JavaPlugin implements Listener, MapRegen
                     busy = false;
                     hideBar();
                     lockedTold.clear();
-                    getLogger().info("Map written in " + world.getName() + ": seed " + seed + ", palette " + palette.id()
+                    getLogger().info("Map written in " + world.getName() + ": " + what
                             + ", " + res.changed() + " block(s), " + res.chunks() + " chunk(s), " + res.millis() + " ms"
                             + (res.ok() ? "" : " (with errors)"));
                     after.accept(res);
@@ -378,6 +400,16 @@ public final class GenMapPlugin extends JavaPlugin implements Listener, MapRegen
             done.run();
             return;
         }
+        // owner 01/12/2026: weekly-mode original = the template map as it is every time (own colours)
+        if ("original".equalsIgnoreCase(getConfig().getString("weekly-mode", "random").trim())) {
+            broadcast("regen-start", "week", week, "palette", msg("original-name"));
+            makeOriginal(w, true, null, res -> {
+                broadcast(res.ok() ? "regen-done" : "regen-failed", "week", week, "palette", msg("original-name"));
+                lastOk = res.ok();
+                done.run();
+            });
+            return;
+        }
         long seed = ThreadLocalRandom.current().nextLong();
         Palette pal = palettes.pick(new Random(seed), history.recentPalettes(week, settings.noRepeatWeeks()));
         broadcast("regen-start", "week", week, "palette", pal.name());
@@ -390,6 +422,24 @@ public final class GenMapPlugin extends JavaPlugin implements Listener, MapRegen
             }
             lastOk = res.ok();
             done.run();
+        });
+    }
+
+    /** /genmap restore: the template map as it is, on the real map. */
+    void restoreNow(CommandSender by) {
+        World w = Bukkit.getWorld(core().settings().baseWorld());
+        if (w == null) return;
+        int week = core().season().clock().week();
+        send(by, "restore-start");
+        broadcast("regen-start", "week", week, "palette", msg("original-name"));
+        makeOriginal(w, true, by, res -> {
+            if (res.ok()) {
+                core().restoreSpawn().liveReset(System.currentTimeMillis());
+                broadcast("regen-done", "week", week, "palette", msg("original-name"));
+            } else {
+                broadcast("regen-failed");
+            }
+            send(by, "generate-done", "changed", res.changed(), "seconds", res.millis() / 1000);
         });
     }
 

@@ -19,9 +19,15 @@ usage:
   - '&#FFD166/genmap preview [seed] [bộ màu] &7- sinh thử vào world xem trước'
   - '&#FFD166/genmap preview close &7- đóng world xem trước (đưa người về spawn, xoá world)'
   - '&#FFD166/genmap generate [seed] [bộ màu] confirm &7- sinh lại map thật ngay'
+  - '&#FFD166/genmap restore confirm &7- trả khu base về đúng map gốc (bản mẫu, màu gốc)'
   - '&#FFD166/genmap info &7- seed / bộ màu tuần này, thư viện'
   - '&#FFD166/genmap palettes &7- danh sách bộ màu'
   - '&#FFD166/genmap reload'
+# /genmap restore (chủ server 01/12/2026)
+restore-confirm: '&#FFD166Trả khu base về đúng map gốc của bản mẫu (xoá mọi thứ người chơi xây ngoài spawn)? Gõ &f/genmap restore confirm'
+restore-start: '&#BFC7D5Đang trả map về bản gốc...'
+# Tên hiện ở chỗ bộ màu khi dùng map gốc
+original-name: 'Map gốc'
 busy: '&#FF6B6B✘ GenMap đang chạy, đợi xong đã'
 no-library: '&#FF6B6B✘ Chưa có thư viện mảnh: chép bản mẫu vào plugins/GenMap/%template%/ rồi /genmap learn'
 # %folder%
