@@ -79,6 +79,8 @@ public final class Applier {
     private long started;
     private BukkitTask task;
     private volatile boolean failed;
+    /** Chunks where blocks changed: sent again to the players who see them (owner 01/12/2026: clients kept holes). */
+    private final java.util.List<long[]> written = new java.util.ArrayList<>();
 
     public Applier(Plugin plugin, World world, Plan plan, Palette palette, FacePaint paint, String roleA, String roleB,
                    String roleC, int budgetMs, int inFlight, boolean clearEntities, Consumer<Double> progress,
@@ -176,6 +178,10 @@ public final class Applier {
             }
             if (pos >= current.count()) {
                 changed += current.count();
+                if (current.count() > 0) {
+                    written.add(new long[]{current.cx(), current.cz()});
+                    resend(current.cx(), current.cz());
+                }
                 long k = Grid.column(current.cx(), current.cz());
                 if (ticketed.remove(k)) world.removePluginChunkTicket(current.cx(), current.cz(), plugin);
                 pending--;
@@ -188,6 +194,11 @@ public final class Applier {
         if (toLoad.isEmpty() && loading == 0 && pending == 0 && current == null && ready.isEmpty()) {
             task.cancel();
             task = null;
+            // once more when the light is settled: a client that got the blocks one by one may still show holes
+            java.util.List<long[]> again = new java.util.ArrayList<>(written);
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                for (long[] c : again) resend((int) c[0], (int) c[1]);
+            }, 40L);
             done.accept(new Result(!failed, total, changed, System.currentTimeMillis() - started));
         }
     }
@@ -278,13 +289,31 @@ public final class Applier {
         }
     }
 
+    /**
+     * The whole chunk sent again to the players who see it (many single block changes left some clients, Lunar /
+     * Sodium, with chunks drawn empty until they walked in or joined again).
+     */
+    @SuppressWarnings("deprecation")
+    private void resend(int cx, int cz) {
+        if (!world.isChunkLoaded(cx, cz)) return;
+        Chunk c = world.getChunkAt(cx, cz);
+        if (c.getPlayersSeeingChunk().isEmpty()) return;
+        world.refreshChunk(cx, cz);
+    }
+
     private void clearLoose(Chunk chunk) {
         for (Entity e : chunk.getEntities()) {
             if (!(e instanceof Item || e instanceof ExperienceOrb || e instanceof FallingBlock
                     || e instanceof AbstractArrow || e instanceof Vehicle)) continue;
-            if (!e.getPassengers().isEmpty()) continue;
             Location l = e.getLocation();
-            if (plan.placement(l.getBlockX(), l.getBlockY(), l.getBlockZ()) != null) e.remove();
+            if (plan.placement(l.getBlockX(), l.getBlockY(), l.getBlockZ()) == null) continue;
+            // a dropped item carrying its floating name (GenCore drop piles): the name goes with it (owner
+            // 01/12/2026: names stayed in the air until a restart); a player / mob in a boat is left alone
+            boolean onlyDisplays = true;
+            for (Entity rider : e.getPassengers()) if (!(rider instanceof org.bukkit.entity.Display)) onlyDisplays = false;
+            if (!onlyDisplays) continue;
+            for (Entity rider : java.util.List.copyOf(e.getPassengers())) rider.remove();
+            e.remove();
         }
     }
 }
